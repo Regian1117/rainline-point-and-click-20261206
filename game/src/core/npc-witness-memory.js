@@ -53,6 +53,10 @@ export function summarizeVillageMemoryRows(state, maxRows = 3) {
     const formatted = rawNote.includes(':')
       ? rawNote
       : `${name}: ${verb} ${formatPlainWitnessClause(id, rawNote)}`;
+    const shortTag = /\bcrates?\b|^diverted spout$/i.test(rawNote) ? 'crates'
+      : /\bspouts?\b/i.test(rawNote) ? 'spout'
+      : /\b(?:seals?|rumors?)\b/i.test(rawNote) ? 'seal' : rawNote.trim().split(/\s+/, 2).join(' ');
+    const deltaStr = rec.sentiment >= 0 ? '+' + rec.sentiment : String(rec.sentiment);
 
     rows.push({
       actorId: id,
@@ -61,6 +65,7 @@ export function summarizeVillageMemoryRows(state, maxRows = 3) {
       note: rawNote,
       sentiment: rec.sentiment,
       formatted,
+      ledgerLine: `${name.toUpperCase()} · ${code} ${shortTag} (${deltaStr})`,
     });
     if (rows.length >= maxRows) break;
   }
@@ -71,10 +76,7 @@ export function summarizeVillageMemoryRows(state, maxRows = 3) {
 export function formatActorDeedCountPill(state, actorId) {
   const totalDeeds = Array.isArray(state.deeds) ? state.deeds.length : 0;
   const count = Math.max(18, state.rememberedDeedCount || totalDeeds || 18);
-  if (actorId === 'kazu' && state.witnessLog?.kazu?.saw?.length) {
-    return `REMEMBERS ${count} THINGS YOU DID`;
-  }
-  return `REMEMBERS ${count} THINGS YOU DID`;
+  return `REMEMBERS ${count} DEEDS`;
 }
 
 export function hasWitnessedDeed(state, deedId, actorId = '') {

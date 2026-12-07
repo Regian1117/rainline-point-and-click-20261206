@@ -1,11 +1,13 @@
 export function renderScene01Courtyard(ctx, state, t = 0) {
   const cascade = state.cascade || {};
+  const wall = state.hotspots?.find((spot) => spot.id === 'look_wall');
+  if (wall && cascade.chalkWashed) wall.pill = WASHED_WALL_PILL;
   const washRatio = Number.isFinite(cascade.washProgress) ? cascade.washProgress : 0.84;
   const physics = computeBambooChutePhysics(cascade, t);
 
   paintMountainMistBackdrop(ctx, {}, state.seed || 1, t);
   paintWetSlateFlagstones(ctx, 388, 516, (state.seed || 1) + 20, 456);
-  paintCedarEavesArchitecture(ctx, { pivotX: 552, edgeX: 448, edgeY: 206, seed: 5 }, 0.94, t);
+  paintCedarEavesArchitecture(ctx, { pivotX: 552, crestX: 401, edgeX: 448, edgeY: 206, seed: 5 }, 0.94, t);
   paintMossyStoneMasonryWall(ctx, { x: 478, y: 224, w: 228, h: 176 }, washRatio, 11);
   paintEmeraldStoneGlowPool(ctx, 612, 412, washRatio, t);
 
@@ -13,20 +15,13 @@ export function renderScene01Courtyard(ctx, state, t = 0) {
   paintRinLedgerTable(ctx, 174, 386);
   paintTeaWorkshopProps(ctx, { brazierX: 268, brazierY: 368, basketX: 24, basketY: 344, jarsX: 412, jarsY: 362, chuteX: 486, chuteY: 196, physics }, 0.92, t);
 
-  paintLanternWaterReflections(
-    ctx,
-    [
-      { x: 186, y: 418, radius: 138, color: '#ffc25a', alpha: 0.36 },
-      { x: 748, y: 442, radius: 118, color: '#9ee6f6', alpha: 0.24 },
-    ],
-    396,
-    17,
-    t
-  );
+  paintLanternWaterReflections(ctx, [
+    { x: 186, y: 418, radius: 138, color: '#ffc25a', alpha: 0.36 },
+    { x: 748, y: 442, radius: 118, color: '#9ee6f6', alpha: 0.24 },
+  ], 396, 17, t);
   paintShimmeringEavesDripHighlights(ctx, 444, 548, 206, 36, t);
   paintSurfacePuddleRipples(ctx, state.ripples || []);
 
-  // Clerk Rin physically on the dry left side beside her ledger table
   drawStorybookCharacterRig(ctx, 'rin', 136, 434, { facing: 1, scale: 1.04 });
   drawStorybookCharacterRig(ctx, 'kazu', cascade.kazuRetreated ? 906 : 874, 412, {
     facing: -1,
@@ -44,17 +39,11 @@ export function renderScene01Courtyard(ctx, state, t = 0) {
   });
 
   paintMonsoonRainAtmosphere(ctx, { eavesSlope: 0.08, pivotX: 448, streakCount: 118 }, state.seed || 1, t);
-  paintHeroStoryDeductionBadge(ctx, 632, 448, 376, 58);
 }
 
 export function getScene01Hotspots(state) {
-  const washed = Boolean(state?.cascade?.chalkWashed);
-  return COURTYARD_HOTSPOTS.map((spot) => {
-    if (spot.id === 'look_wall' && washed) {
-      return { ...spot, pill: 'LOOK · Washed Boundary Stone' };
-    }
-    return { ...spot };
-  });
+  return COURTYARD_HOTSPOTS.map((spot) =>
+    spot.id === 'look_wall' && state?.cascade?.chalkWashed ? { ...spot, pill: WASHED_WALL_PILL } : { ...spot });
 }
 
 export function handleScene01Interaction(state, spot, equippedItem) {
@@ -81,93 +70,168 @@ export function handleScene01Interaction(state, spot, equippedItem) {
 
 function paintRinLedgerTable(ctx, x, y) {
   ctx.save();
-  ctx.fillStyle = '#6b4222';
+  ctx.translate(x, y);
+  const shadow = ctx.createRadialGradient(32, 41, 0, 32, 41, 49);
+  shadow.addColorStop(0, '#27170caa');
+  shadow.addColorStop(1, '#27170c00');
+  ctx.fillStyle = shadow;
+  ctx.fill(new Path2D('M -20 41 a 52 11 0 1 0 104 0 a 52 11 0 1 0 -104 0'));
   ctx.strokeStyle = '#22130b';
-  ctx.lineWidth = 2.2;
-  ctx.fillRect(x, y, 72, 12);
-  ctx.strokeRect(x, y, 72, 12);
-  ctx.fillRect(x + 6, y + 12, 10, 34);
-  ctx.strokeRect(x + 6, y + 12, 10, 34);
-  ctx.fillRect(x + 56, y + 12, 10, 34);
-  ctx.strokeRect(x + 56, y + 12, 10, 34);
+  ctx.lineWidth = 1.7;
+  ctx.fillStyle = '#764924';
+  for (const leg of [0, 62]) {
+    ctx.save();
+    ctx.translate(leg, 0);
+    const carvedLeg = new Path2D('M 0 4 L 12 6 Q 6 23 7 42 L 1 44 Q 4 25 0 4 Z');
+    ctx.fill(carvedLeg);
+    ctx.stroke(carvedLeg);
+    ctx.restore();
+  }
+  const cedar = ctx.createLinearGradient(0, -14, 0, 13);
+  cedar.addColorStop(0, '#cc9860');
+  cedar.addColorStop(0.63, '#9a6035');
+  cedar.addColorStop(0.65, '#57351f');
+  cedar.addColorStop(1, '#7b4b2b');
+  ctx.fillStyle = cedar;
+  const tabletop = new Path2D('M 8 -13 Q 49 -16 86 -11 L 76 9 Q 32 14 -9 9 L -9 3 Z');
+  ctx.fill(tabletop);
+  ctx.stroke(tabletop);
 
-  // Open cream ledger book & inkstone
-  ctx.fillStyle = '#f6ecd2';
-  ctx.fillRect(x + 10, y - 8, 34, 8);
-  ctx.strokeRect(x + 10, y - 8, 34, 8);
-  ctx.fillStyle = '#262b30';
-  ctx.fillRect(x + 48, y - 6, 14, 6);
+  ctx.fillStyle = '#f7e7bf';
+  const pages = new Path2D('M 4 -2 Q 14 -8 25 -1 Q 37 -6 49 -1 L 55 -14 Q 43 -21 30 -15 Q 22 -22 12 -17 Z');
+  ctx.fill(pages);
+  ctx.stroke(pages);
+  ctx.strokeStyle = '#806451';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(30, -15);
+  ctx.quadraticCurveTo(30, -7, 25, -1);
+  for (const page of [12, 33]) {
+    for (let row = 0; row < 3; row += 1) {
+      const py = -13 + row * 3;
+      ctx.moveTo(page - row, py);
+      ctx.quadraticCurveTo(page + 4, py - 2, page + 10 - row, py + 1);
+    }
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#5e7673';
+  ctx.fill(new Path2D('M 52 0 a 9 4 0 1 0 18 0 a 9 4 0 1 0 -18 0'));
+  ctx.fillStyle = '#22282b';
+  ctx.fill(new Path2D('M 55 -1 a 6 2 0 1 0 12 0 a 6 2 0 1 0 -12 0'));
+  ctx.strokeStyle = '#ccaa65';
+  ctx.lineWidth = 2.5;
+  ctx.stroke(new Path2D('M 49 5 L 62 -2'));
+  const flame = ctx.createRadialGradient(74, -21, 2, 74, -21, 24);
+  flame.addColorStop(0, '#ffdb8199');
+  flame.addColorStop(1, '#ffae4300');
+  ctx.fillStyle = flame;
+  ctx.fillRect(50, -45, 48, 48);
+  ctx.fillStyle = '#d49649';
+  const lamp = new Path2D('M 66 -10 a 8 4 0 1 0 16 0 a 8 4 0 1 0 -16 0');
+  ctx.fill(lamp);
+  ctx.stroke(lamp);
+  ctx.fillStyle = '#fff0a1';
+  ctx.fill(new Path2D('M 74 -12 Q 67 -15 76 -25 Q 80 -14 74 -12 Z'));
   ctx.restore();
 }
 
 function paintKazuMarketStall(ctx, retreated = false, t = 0) {
   ctx.save();
-  paintWatercolorWashLayer(ctx, { x: 714, y: 238, w: 234, h: 162 }, ['#5b4134', '#423331', '#2c2930'], 19);
-  ctx.fillStyle = '#684229';
-  ctx.fillRect(722, 254, 14, 146);
-  ctx.fillRect(924, 254, 14, 146);
-
-  const stripes = 6;
-  const sw = 240 / stripes;
-  for (let i = 0; i < stripes; i += 1) {
-    ctx.fillStyle = i % 2 === 0 ? '#a84230' : '#e6cb99';
+  ctx.lineCap = 'round';
+  for (const [post, side] of [[728, 1], [932, -1]]) {
     ctx.beginPath();
-    ctx.moveTo(710 + i * sw, 234);
-    ctx.lineTo(710 + (i + 1) * sw, 234);
-    ctx.lineTo(702 + (i + 1) * sw, 270);
-    ctx.lineTo(702 + i * sw, 270);
+    ctx.moveTo(post, 252);
+    ctx.quadraticCurveTo(post + 6 * side, 326, post - 2 * side, 397);
+    ctx.moveTo(post + 3 * side, 294);
+    ctx.quadraticCurveTo(post + 14 * side, 275, post + 33 * side, 259);
+    ctx.strokeStyle = '#332019';
+    ctx.lineWidth = 15;
+    ctx.stroke();
+    ctx.strokeStyle = '#986943';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+  }
+  const canvas = ctx.createLinearGradient(0, 232, 0, 279);
+  canvas.addColorStop(0, '#e3a69244');
+  canvas.addColorStop(0.64, '#e5bb8200');
+  canvas.addColorStop(1, '#311d2e88');
+  for (let i = 0; i < 8; i += 1) {
+    const x = 710 + i * 30;
+    const hem = 268 + Math.sin(i * Math.PI / 8) * 3;
+    ctx.beginPath();
+    ctx.moveTo(x, 234);
+    ctx.lineTo(x + 30, 234);
+    ctx.quadraticCurveTo(x + 33, 252, x + 22, hem);
+    ctx.quadraticCurveTo(x + 7, hem + 17, x - 8, hem);
+    ctx.quadraticCurveTo(x + 3, 252, x, 234);
     ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? '#a64240' : '#efdaa9';
+    ctx.fill();
+    ctx.fillStyle = canvas;
+    ctx.fill();
+    ctx.strokeStyle = '#4b2d2b';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#c6eef0';
+    ctx.beginPath();
+    ctx.ellipse(x + 7, hem + 11 + (i % 3), 1.4, 3.1, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = '#221610';
-  ctx.lineWidth = 2.4;
-  ctx.strokeRect(708, 234, 240, 36);
 
-  const crates = [
-    { x: 726, y: 342, w: 54, h: 42 },
-    { x: 784, y: 334, w: 58, h: 50 },
-    { x: 752, y: 302, w: 48, h: 36 },
-  ];
-  for (const c of crates) {
-    ctx.fillStyle = '#8e6136';
-    ctx.fillRect(c.x, c.y, c.w, c.h);
-    ctx.strokeRect(c.x, c.y, c.w, c.h);
-    ctx.fillStyle = '#4e351e';
-    ctx.fillRect(c.x + 8, c.y, 6, c.h);
-    ctx.fillRect(c.x + c.w - 14, c.y, 6, c.h);
-    ctx.fillStyle = 'rgba(154, 228, 248, 0.34)';
-    ctx.fillRect(c.x + 2, c.y + 2, c.w - 4, 10);
+  for (const [x, y, w, h] of [[731, 344, 51, 43], [787, 338, 54, 49], [751, 309, 49, 35]]) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    paintWatercolorWashLayer(ctx, { x, y, w, h }, ['#aa7846', '#875730', '#654025'], x);
+    ctx.restore();
+    ctx.strokeStyle = '#4b3025';
+    ctx.strokeRect(x, y, w, h);
+    const side = new Path2D(`M ${x} ${y} l 10 -9 ${w + 1} 1 -1 ${h - 2} -10 10 v ${-h} Z`);
+    ctx.fillStyle = '#664633';
+    ctx.fill(side);
+    ctx.stroke(side);
+    ctx.fillStyle = '#b3d6cf99';
+    ctx.fill(new Path2D(`M ${x + 3} ${y - 1} l 8 -7 ${w - 2} 1 -10 7 Z`));
+    for (let row = 5; row < h; row += 5) {
+      ctx.beginPath();
+      for (let slat = 3 + row % 2 * 4; slat < w - 6; slat += 8) {
+        ctx.moveTo(x + slat, y + row);
+        ctx.quadraticCurveTo(x + slat + 3, y + row - 2, x + slat + 6, y + row);
+      }
+      ctx.stroke();
+    }
+    for (const strap of [9, w - 9]) {
+      ctx.fillStyle = '#c3a16a';
+      ctx.fillRect(x + strap, y + 1, 3, h - 2);
+    }
+    ctx.fillStyle = '#9f3f34';
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h * 0.58, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#f3af79';
+    ctx.strokeRect(x + w / 2 - 1.5, y + h * 0.58 - 1.5, 3, 3);
   }
-  const sway = Math.sin(t * 2.1) * 1.5;
-  ctx.fillStyle = retreated ? '#2d5c50' : '#4a3528';
-  ctx.fillRect(862 + sway, 276, 58, 36);
-  ctx.strokeRect(862 + sway, 276, 58, 36);
+  const sway = Math.sin(t * 2.1) * 4;
+  ctx.fillStyle = retreated ? '#354a74' : '#28385f';
+  ctx.strokeStyle = '#8798b4';
+  ctx.beginPath();
+  ctx.moveTo(850, 279);
+  ctx.quadraticCurveTo(866, 284, 882, 279);
+  ctx.quadraticCurveTo(879 + sway, 296, 887 + sway, 309);
+  ctx.lineTo(868 + sway, 305);
+  ctx.lineTo(853 + sway, 315);
+  ctx.quadraticCurveTo(849 + sway, 296, 850, 279);
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
-function paintHeroStoryDeductionBadge(ctx, x, y, w, h) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(12, 42, 36, 0.94)';
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = '#5ef2c2';
-  ctx.lineWidth = 2.4;
-  ctx.strokeRect(x, y, w, h);
-
-  ctx.fillStyle = '#90ffe0';
-  ctx.font = '700 13.5px "Segoe UI", Arial, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('SOLVED FROM THE STORY: Wash the false ledger', x + 14, y + 20, w - 28);
-  ctx.fillStyle = '#f5ebd2';
-  ctx.font = '600 13px Georgia, serif';
-  ctx.fillText('"What rain washes, stone keeps" — Mill Proverb', x + 14, y + 41, w - 28);
-  ctx.restore();
-}
-
+const WASHED_WALL_PILL = 'LOOK · Washed Boundary Stone';
 const COURTYARD_HOTSPOTS = [
-  { id: 'use_chute', verb: 'USE', title: 'Bamboo Chute', pill: 'USE · Bamboo Chute with Brass Pin', primary: true, x: 486, y: 196, boxW: 132, boxH: 68, pillX: 688, pillY: 48, inspectText: 'A pivoted bamboo gutter spout above Kazu’s stall; a brass pin locks its river notch.' },
-  { id: 'look_wall', verb: 'LOOK', title: 'Washed Boundary Stone', pill: 'LOOK · Washed Boundary Stone', primary: true, x: 612, y: 312, boxW: 188, boxH: 176, pillX: 624, pillY: 206, inspectText: 'Dry white chalk washes down to reveal twelve silver carved beneath the mossy stone.' },
-  { id: 'talk_kazu', verb: 'TALK', title: 'Broker Kazu', pill: 'TALK · Broker Kazu', primary: true, x: 890, y: 348, boxW: 86, boxH: 112, pillX: 896, pillY: 196, inspectText: 'Broker Kazu glares beside his soaked tea crates beneath the dripping striped awning.' },
+  { id: 'use_chute', verb: 'USE', title: 'Bamboo Chute', pill: 'USE · Bamboo Chute with Brass Pin', primary: true, x: 486, y: 196, boxW: 132, boxH: 68, pillX: 526, pillY: 74, inspectText: 'A pivoted bamboo gutter spout above Kazu’s stall; a brass pin locks its river notch.' },
+  { id: 'look_wall', verb: 'LOOK', title: 'Washed Boundary Stone', pill: 'LOOK · Chalk-Washed Wall', primary: true, x: 612, y: 312, boxW: 188, boxH: 176, pillX: 592, pillY: 454, inspectText: 'Dry white chalk washes down to reveal twelve silver carved beneath the mossy stone.' },
+  { id: 'talk_kazu', verb: 'TALK', title: 'Broker Kazu', pill: 'TALK · Broker Kazu', primary: true, x: 890, y: 348, boxW: 86, boxH: 112, pillX: 874, pillY: 196, inspectText: 'Broker Kazu glares beside his soaked tea crates beneath the dripping striped awning.' },
   { id: 'vault_door', verb: 'LOOK', title: 'Tea Vault Shelves', pill: 'LOOK · Tea Vault Door', primary: false, x: 64, y: 304, boxW: 92, boxH: 176, pillX: 64, pillY: 180, inspectText: 'Warm lantern glow illuminates Clerk Rin’s inner tea shelves and sealed jars.' },
   { id: 'tea_baskets', verb: 'LOOK', title: 'Woven Tea Baskets', pill: 'LOOK · Tea Baskets', primary: false, x: 68, y: 364, boxW: 84, boxH: 48, pillX: 68, pillY: 320, inspectText: 'First-flush silver needle baskets sealed safely inside dry cedar shadow.' },
   { id: 'charcoal_brazier', verb: 'USE', title: 'Charcoal Brazier', pill: 'USE · Charcoal Brazier', primary: false, x: 268, y: 368, boxW: 52, boxH: 44, pillX: 268, pillY: 320, inspectText: 'Warm cedar embers keep ink and oil supple despite rising monsoon mist.' },

@@ -24,44 +24,67 @@ export function paintMossyStoneMasonryWall(ctx, wallRect, washRatio = 0.82, seed
 export function paintChalkVersusCarvedLedger(ctx, x, y, w, h, washRatio = 0.82) {
   const exposure = computeStoneContractExposure(0.74, washRatio, washRatio >= 0.85);
   ctx.save();
+  ctx.translate(x, y);
+  const faceW = w - 26;
+  const insetY = Math.min(52, h - 88);
+  const ledge = new Path2D(`M 11 4 l ${faceW - 3} 2 9 11 -5 21 -17 5 -${faceW - 20} -3 -9 -9 Z`);
+  const ledgeShade = ctx.createLinearGradient(0, 4, 0, 44);
+  ledgeShade.addColorStop(0, '#9ba49d');
+  ledgeShade.addColorStop(0.2, '#565e5b');
+  ledgeShade.addColorStop(0.86, '#414a4c');
+  ledgeShade.addColorStop(1, '#2f3737');
+  ctx.fillStyle = ledgeShade;
+  ctx.fill(ledge);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 17px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = `rgba(255, 249, 231, ${Math.min(1, 0.77 + exposure.chalkOpacity * 0.23)})`;
+  ctx.fillText('CHALK: 4 MON', faceW / 2 + 5, 23, faceW - 20);
+  ctx.strokeStyle = '#dce9e580';
+  ctx.lineWidth = 1.4;
+  ctx.stroke(new Path2D(`M ${faceW - 32} 30 q 11 4 13 9 t 23 3 M ${faceW - 22} 32 q 4 13 21 14`));
 
-  // Washed chalk claim visibly dissolving downward in rainwater
+  const tablet = new Path2D(`M 11 ${insetY} l ${faceW - 18} 2 7 8 -2 12 3 51 -11 11 -${faceW - 25} -2 -15 -9 2 -47 -3 -16 Z`);
+  const slate = ctx.createLinearGradient(0, insetY, 0, insetY + 84);
+  slate.addColorStop(0, '#101919');
+  slate.addColorStop(0.45, '#203334');
+  slate.addColorStop(1, '#121e24');
+  ctx.fillStyle = slate;
+  ctx.strokeStyle = '#87988b';
+  ctx.lineWidth = 4;
+  ctx.stroke(tablet);
+  ctx.fill(tablet);
+  ctx.strokeStyle = '#151e20';
+  ctx.lineWidth = 1.5;
+  ctx.stroke(tablet);
+  paintGouacheDabCluster(ctx, 16, insetY + 75, 16, 7, '#54835d', 5, 17);
+  paintGouacheDabCluster(ctx, faceW - 10, insetY + 6, 16, 6, '#628d61', 5, 26);
+  ctx.shadowColor = '#41e6a997';
+  ctx.shadowBlur = 5 + 6 * exposure.emeraldGlow;
+  ctx.fillStyle = '#78ffcf';
+  ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('12 SILVER', faceW / 2 + 2, insetY + 33, faceW - 22);
+  ctx.fillStyle = '#b4ffe6';
   ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
-  ctx.fillStyle = `rgba(250, 245, 232, ${Math.max(0.55, exposure.chalkOpacity + 0.28).toFixed(2)})`;
-  ctx.fillText('CHALK: 4 MON', x + 4, y + 16, w - 8);
+  ctx.fillText('MILL SHARE', faceW / 2 + 2, insetY + 57, faceW - 22);
+  ctx.shadowBlur = 0;
 
-  ctx.strokeStyle = 'rgba(232, 244, 246, 0.72)';
-  ctx.lineWidth = 2.2;
-  for (let i = 0; i < 6; i += 1) {
-    const dx = x + 14 + i * 26;
+  const runoff = ctx.createLinearGradient(0, 10, 0, h);
+  runoff.addColorStop(0, '#e6f5f444');
+  runoff.addColorStop(0.33, '#eefcf6dd');
+  runoff.addColorStop(0.7, '#c4e5e387');
+  runoff.addColorStop(1, '#e7fff4ea');
+  ctx.strokeStyle = runoff;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i += 1) {
+    const streamX = w - 19 + i * 5;
+    ctx.lineWidth = 3.2 - i * 0.6;
     ctx.beginPath();
-    ctx.moveTo(dx, y + 20);
-    ctx.lineTo(dx + 3, y + 58);
+    ctx.moveTo(streamX, 12 + i * 6);
+    ctx.bezierCurveTo(streamX + 7, h * 0.33, streamX - 10, h * 0.67, streamX + 1, h - 8);
     ctx.stroke();
   }
-
-  // Luminous carved emerald guild share revealed beneath
-  ctx.fillStyle = 'rgba(18, 38, 36, 0.78)';
-  ctx.fillRect(x, y + 54, w, 48);
-  ctx.strokeStyle = '#5ef4c4';
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(x, y + 54, w, 48);
-  ctx.fillStyle = `rgba(116, 255, 210, ${Math.max(0.9, exposure.emeraldGlow).toFixed(2)})`;
-  ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('CARVED: 12 SILVER', x + 6, y + 74, w - 12);
-  ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('MILL SHARE', x + 6, y + 94, w - 12);
-
-  // Concise diegetic bell-cliff marks carved at lower stone band
-  ctx.fillStyle = 'rgba(22, 28, 34, 0.82)';
-  ctx.fillRect(x, y + h - 50, w, 48);
-  ctx.fillStyle = '#f2e6c8';
-  ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('BELL 1: Seal stall', x + 5, y + h - 35, w - 10);
-  ctx.fillStyle = '#9ef5d8';
-  ctx.fillText('BELL 3: Kazu claim washes', x + 5, y + h - 20, w - 10);
-  ctx.fillStyle = '#ffd584';
-  ctx.fillText('BELL 5: High water', x + 5, y + h - 6, w - 10);
+  paintGouacheDabCluster(ctx, w - 15, h - 9, 11, 5, '#e0efea', 8, 32);
   ctx.restore();
 }
 
@@ -120,6 +143,19 @@ export function paintWetSlateFlagstones(ctx, yTop = 388, yBottom = 516, seed = 2
   ctx.beginPath();
   ctx.ellipse(738, 446, 165, 36, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = '#b1d7db58';
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < 8; i += 1) {
+    const x = drySplitX + 34 + i * (1024 - drySplitX - 78) / 8;
+    const y = yTop + 34 + (i * 19) % Math.max(1, yBottom - yTop - 40);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 17, y + 5, x + 38, y + 1);
+    ctx.stroke();
+  }
+  for (let y = yTop + 9; y < yBottom - 5; y += 19) {
+    paintGouacheDabCluster(ctx, drySplitX + 4 + Math.sin(y + seed) * 4, y, 7, 4, '#6b8760', 5, y + seed);
+  }
   ctx.restore();
 }
 

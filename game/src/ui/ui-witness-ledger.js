@@ -1,16 +1,16 @@
 export function renderDiegeticWitnessCue(ctx, x, y, cueText, sentiment = 0) {
   if (!cueText) return;
   ctx.save();
-  ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+  ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
   const measured = Math.ceil(ctx.measureText(cueText).width);
-  const w = Math.min(340, Math.max(168, measured + 28));
-  const h = 32;
+  const w = Math.min(340, measured + 28);
+  const h = 28;
   const rx = Math.max(16, Math.min(1008 - w, x - w * 0.5));
   const ry = Math.max(40, Math.min(460, y));
-  const borderColor = sentiment < 0 ? '#f7b267' : '#6af0c7';
+  const borderColor = sentiment < 0 ? '#e6b577' : '#83c4a8';
 
-  paintDockFramePanel(ctx, rx, ry, w, h, 'rgba(18, 22, 28, 0.94)', borderColor, 2.4);
-  drawMeasuredCrispText(ctx, cueText, rx + w * 0.5, ry + 16, w - 18, 15, '#fbf7ec', 'center');
+  paintDockFramePanel(ctx, rx, ry, w, h, 'rgba(18, 22, 28, 0.88)', borderColor, 1.8, 10);
+  drawMeasuredCrispText(ctx, cueText, rx + w * 0.5, ry + h * 0.5, w - 24, 14, '#fbf2dd', 'center');
   ctx.restore();
 }
 
@@ -55,12 +55,20 @@ export function renderStorybookSpeechBubble(ctx, state, paintPortrait) {
     paintPortrait(ctx, portraitId, x + 12, y + 12, 72, 72);
   }
 
-  const speaker = String(state.dialogue?.speaker || 'CLERK RIN').toUpperCase();
+  const speaker = state.dialogue?.speaker || WITNESS_TITLES[portraitId] || 'Clerk Rin';
+  ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+  const titleWidth = Math.min(150, Math.ceil(ctx.measureText(speaker).width));
   drawMeasuredCrispText(ctx, speaker, x + 96, y + 24, 150, 15, '#593314', 'left');
 
-  const count = Math.max(18, state.rememberedDeedCount || state.deeds?.length || 18);
-  paintDockFramePanel(ctx, x + 236, y + 12, w - 248, 24, '#1b4f41', '#48b896', 1.8);
-  drawMeasuredCrispText(ctx, `REMEMBERS ${count} THINGS YOU DID`, x + 236 + (w - 248) * 0.5, y + 24, w - 260, 12, '#d8fff0', 'center');
+  const whisper = formatWitnessWhisper(state.witnessLog?.[portraitId]);
+  const whisperWidth = w - 128 - titleWidth;
+  if (whisper && whisperWidth > 0) {
+    ctx.font = 'italic 14px Georgia, serif';
+    ctx.fillStyle = '#765738';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(whisper, x + w - 16, y + 24, whisperWidth);
+  }
 
   paintParchmentBubbleLines(ctx, text, x + 96, y + 52, w - 108);
   ctx.restore();
@@ -70,8 +78,11 @@ export function renderSceneWitnessTags(ctx, state, actorPositions = []) {
   for (const pos of actorPositions) {
     const cue = formatDiegeticWitnessCue(state, pos.actorId);
     if (!cue) continue;
-    const sentiment = state.witnessLog?.[pos.actorId]?.sentiment || 0;
-    renderDiegeticWitnessCue(ctx, pos.x, pos.y, cue, sentiment);
+    const witness = state.witnessLog[pos.actorId];
+    const title = WITNESS_TITLES[pos.actorId] || pos.actorId.charAt(0).toUpperCase() + pos.actorId.slice(1);
+    const note = cue.slice(cue.indexOf(':') + 2);
+    const detail = note === 'diverted spout' ? 'Guarding his crates' : formatWitnessWhisper(witness, note);
+    renderDiegeticWitnessCue(ctx, pos.x, pos.y, `${title} · ${detail}`, witness.sentiment || 0);
   }
 }
 
@@ -79,6 +90,13 @@ export function formatWitnessLedgerSummaryLine(state, actorId) {
   const rows = summarizeVillageMemoryRows(state, 5);
   const match = rows.find((r) => r.actorId === actorId);
   return match ? match.formatted : `${String(actorId).toUpperCase()} · NO RECORD`;
+}
+
+function formatWitnessWhisper(witness, note = witness?.lastNote) {
+  const cleanNote = note?.trim();
+  if (!cleanNote) return '';
+  return MEMORY_WHISPERS[cleanNote.toLowerCase()] ||
+    `${witness.lastChannel === 'HEARD' ? 'Heard' : 'Saw'} ${cleanNote}`;
 }
 
 function paintParchmentBubbleLines(ctx, text, x, y, maxWidth) {
@@ -105,6 +123,21 @@ function paintParchmentBubbleLines(ctx, text, x, y, maxWidth) {
   }
   ctx.restore();
 }
+
+const WITNESS_TITLES = {
+  rin: 'Clerk Rin',
+  kazu: 'Broker Kazu',
+  matsu: 'Elder Matsu',
+};
+
+const MEMORY_WHISPERS = {
+  spout: 'Saw you turn the spout',
+  'you turn the bamboo spout': 'Saw you turn the spout',
+  crates: 'Saw his tea crates wash clean',
+  'diverted spout': 'Saw his tea crates wash clean',
+  'his crates wash clean': 'Saw his tea crates wash clean',
+  rumor: 'Heard you kept the dry seal',
+};
 
 import { formatDiegeticWitnessCue, summarizeVillageMemoryRows } from '../core/npc-witness-memory.js';
 import { drawMeasuredCrispText, paintDockFramePanel, paintWarmParchmentCard } from '../hud/dock-memory-satchel-ui.js';

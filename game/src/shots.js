@@ -25,8 +25,7 @@ export function resolveSceneInteraction(state, spot, equippedItem) {
   return entry.interact(state, spot, equippedItem);
 }
 
-export function getSceneWitnessPositions(sceneId) {
-  if (sceneId === 'bridge') return [{ actorId: 'kazu', x: 846, y: 132 }];
+export function getSceneWitnessPositions() {
   return [];
 }
 
@@ -107,12 +106,12 @@ function buildDefaultWitnessLog() {
 function applyCourtyardPreset(s) {
   s.sora = { x: 338, y: 462, targetX: 338, targetY: 462, facing: 1, walkPhase: 0.35, isWalking: false, pendingAction: null };
   s.ripples = [{ x: 586, y: 446, age: 0.34, maxAge: 1.2, strength: 1.0 }];
-  s.cursor = { x: 538, y: 154 };
+  s.cursor = { x: 478, y: 158 };
   s.hoveredHotspotId = 'use_chute';
   s.bellsLit = 3;
   s.rereadLines = 16;
-  s.speechBubble = { visible: true, x: 16, y: 40, w: 438, h: 152, tailX: 136, tailY: 234 };
-  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: '"Sora, you turned the spout. Kazu\'s chalk debt washed off. See the carved mill share."' };
+  s.speechBubble = { visible: false };
+  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: 'You turned the spout onto Kazu’s crates, Sora—now his real twelve-silver mill share shows through the washed chalk.' };
 }
 
 function applyBridgePreset(s) {
@@ -120,12 +119,12 @@ function applyBridgePreset(s) {
   s.floodBell = 4;
   s.bellsLit = 3;
   s.rereadLines = 14;
-  s.storyAnswerRibbon = "Solved: Carved guild share · from mill-hand's eaves proverb";
+  s.storyAnswerRibbon = '';
   s.sora = { x: 346, y: 446, targetX: 346, targetY: 446, facing: 1, walkPhase: 0.2, isWalking: false, pendingAction: null };
-  s.cursor = { x: 676, y: 288 };
+  s.cursor = { x: 646, y: 274 };
   s.hoveredHotspotId = 'inspect_emerald_stone';
   s.speechBubble = { visible: false };
-  s.dialogue = { speaker: 'Broker Kazu', portrait: 'kazu', text: '"You diverted the spout! Even the bridge abutment stone is glowing with mill shares now."' };
+  s.dialogue = { speaker: 'Broker Kazu', portrait: 'kazu', text: 'You diverted the spout! Even the bridge abutment stone glows with the twelve-silver mill share now.' };
 }
 
 function applyLoftPreset(s) {
@@ -140,7 +139,7 @@ function applyLoftPreset(s) {
   s.selectedChoiceIndex = 1;
   s.cursor = { x: 896, y: 468 };
   s.hotspots = [];
-  s.speechBubble = { visible: true, x: 356, y: 40, w: 596, h: 112, tailX: 746, tailY: 186 };
+  s.speechBubble = { visible: false };
   s.dialogue = { speaker: 'Elder Matsu', portrait: 'matsu', text: '"Speak plainly, Inspector—did the storm ruin Kazu’s wares, or reveal his true carved share?"' };
 }
 
@@ -152,10 +151,10 @@ function applyWharfPreset(s) {
   s.rereadLines = 6;
   s.deeds.push({ id: 'earned_guild_seal', actorId: 'matsu', channel: 'HEARD', summary: 'Earned Guild Seal from Elder Matsu', sentiment: 2, bell: 2 });
   s.sora = { x: 176, y: 484, targetX: 176, targetY: 484, facing: 1, walkPhase: 0.25, isWalking: false, pendingAction: null };
-  s.cursor = { x: 702, y: 76 };
+  s.cursor = { x: 734, y: 74 };
   s.hoveredHotspotId = 'present_proof';
   s.speechBubble = { visible: false };
-  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: 'Six rewritten contracts stand clear on the Guild Wharf Board. Present proof and seal the weir.' };
+  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: 'Six rewritten contracts stand clear on the Wharf Board, Sora. Present the carved proof or seal the weir before dawn breaks.' };
 }
 
 function applyValleyScenePreset(s, sceneId) {

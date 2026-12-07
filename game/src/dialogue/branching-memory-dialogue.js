@@ -61,7 +61,7 @@ export function formatMemoryTaggedChoice(choice, index, deeds = [], washed = fal
     : null;
   const tagText = matchedDeed
     ? `[MATSU REMEMBERS: ${matchedDeed.summary}]`
-    : choice.memoryTag ||
+    : choice.memoryTag ??
       (index === 1 && washed
         ? "[MATSU REMEMBERS: You washed Kazu's crates before Bell 3]"
         : '');
@@ -94,7 +94,7 @@ function buildDefaultLoftChoices(washed) {
     {
       id: 'reply_paper_ledger',
       label: 'Show the dry paper ledger before the storm hit',
-      memoryTag: '',
+      memoryTag: '[KAZU STAYS SHIELDED — Rin remembers you hid the wash]',
       responseText:
         'Matsu shakes his head: "Dry paper only preserves the clerk’s fear. Bring me stone washed honest."',
     },
@@ -102,7 +102,7 @@ function buildDefaultLoftChoices(washed) {
       id: 'reply_carved_stone',
       label: 'Cite the carved stone debt revealed beneath the rainline',
       memoryTag: washed
-        ? "[MATSU REMEMBERS: You washed Kazu's crates before Bell 3]"
+        ? "[MATSU REMEMBERS: You washed Kazu's crates — earns Guild Seal]"
         : '[MATSU REMEMBERS: You inspected the cedar rainline]',
       responseText:
         'Matsu sets down his tea bowl: "You let the storm prove what chalk concealed. Carry the Guild Seal to Dawn Wharf."',

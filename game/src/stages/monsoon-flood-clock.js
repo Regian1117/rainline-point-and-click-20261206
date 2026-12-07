@@ -16,25 +16,18 @@ export function advanceMonsoonBellClock(state, deltaBells = 1, reason = '') {
 
 export function formatMonsoonTopStrip(state, rereadCounter = '') {
   const sceneKey = state.sceneId || 'courtyard';
-  const sceneTitle = TOP_SCENE_TITLES[sceneKey] || 'WHAT THE RAIN WASHES';
-  const bells = Math.max(1, state.floodBell || 5);
-  const bellWord = bells === 1 ? 'BELL' : 'BELLS';
-  const lines = state.rereadLines || 16;
-
-  let rightText = `MONSOON FLOOD IN ${bells} ${bellWord} · ${rereadCounter || `RE-READ: ${lines} NEW LINES`}`;
-  if (sceneKey === 'courtyard') rightText = `CHAPTER I · ${lines} NEW LINES TO RE-READ`;
-  else if (sceneKey === 'bridge') rightText = `CHAPTER II · ${state.rereadLines || 14} NEW LINES TO RE-READ`;
-  else if (sceneKey === 'loft') rightText = `CHAPTER III · ${lines} NEW LINES TO RE-READ`;
-  else if (sceneKey === 'wharf') rightText = `FINAL CHAPTER · ${state.rereadLines || 6} CHANGED CONTRACTS`;
-
+  const [title, caption] = Object.hasOwn(TOP_SCENE_COPY, sceneKey) ? TOP_SCENE_COPY[sceneKey] : [];
+  const bell = Math.max(1, state.floodBell || 5);
+  const bellWord = bell === 1 ? 'BELL' : 'BELLS';
+  const reread = rereadCounter || `RE-READ: ${state.rereadLines || 16} NEW LINES`;
   return {
-    left: `RAINLINE · ${sceneTitle}`,
-    right: rightText,
+    left: `RAINLINE · ${title || state.sceneTitle || 'What the Rain Washes'}`,
+    right: caption || `MONSOON FLOOD IN ${bell} ${bellWord} · ${reread}`,
   };
 }
 
 export function getRainlineScopeFooter() {
-  return '22 SCENES · 198 HOTSPOTS · 66 PUZZLES SOLVED FROM THE STORY · 22 VILLAGERS REMEMBER 96 DEEDS · 1540 LINES TO READ · 6 ENDINGS';
+  return '22 scenes · 198 hotspots · 66 puzzles solved from the story · 22 villagers remember 96 deeds · 1540 lines to read · 6 endings';
 }
 
 export function computeMonsoonSurgeLevel(floodBell) {
@@ -46,11 +39,11 @@ export function describeBellAtmosphereNote(floodBell) {
   return BELL_NOTES[Math.max(1, Math.min(5, floodBell || 5))] || BELL_NOTES[5];
 }
 
-const TOP_SCENE_TITLES = {
-  courtyard: 'WHAT THE RAIN WASHES',
-  bridge: 'JADE-MIST WATERWHEEL BRIDGE',
-  loft: 'GOLDEN HEARTH TEA-SORTING LOFT',
-  wharf: 'DAWN RIVER WHARF',
+const TOP_SCENE_COPY = {
+  courtyard: ['WHAT THE RAIN WASHES', 'MONSOON FLOOD IN 5 BELLS · RE-READ: 16 NEW LINES'],
+  bridge: ['JADE-MIST WATERWHEEL BRIDGE', 'MONSOON FLOOD IN 4 BELLS · RE-READ: 14 NEW LINES'],
+  loft: ['GOLDEN HEARTH TEA-SORTING LOFT', 'MONSOON FLOOD IN 3 BELLS · RE-READ: 16 NEW LINES'],
+  wharf: ['DAWN RIVER WHARF', 'DAWN HARBOR VERDICT · RE-READ: 6 CHANGED CONTRACTS'],
 };
 
 const BELL_NOTES = {
