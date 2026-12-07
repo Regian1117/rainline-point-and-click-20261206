@@ -1,0 +1,6 @@
+[
+  { "name": "1-hero.jpg", "query": "?shot=hero&seed=1" },
+  { "name": "2-mechanism.jpg", "query": "?shot=mechanism&seed=1" },
+  { "name": "3-memory.jpg", "query": "?shot=memory&seed=1" },
+  { "name": "4-reckoning.jpg", "query": "?shot=reckoning&seed=1" }
+]
