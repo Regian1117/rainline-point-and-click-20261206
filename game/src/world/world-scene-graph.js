@@ -51,6 +51,10 @@ const VALLEY_SCENES = [
   { id: 'cistern', title: 'Cistern Vault', act: 3, exits: ['kiln', 'shrine'] },
   { id: 'roastery', title: 'Roastery Hearth', act: 3, exits: ['loft', 'guildhall'] },
   { id: 'watchtower', title: 'Watch Tower', act: 3, exits: ['terrace', 'canal'] },
-  { id: 'canal', title: 'Canal Lock', act: 4, exits: ['aqueduct', 'watchtower'] },
-  { id: 'guildhall', title: 'Guild Hall', act: 4, exits: ['wharf', 'roastery'] },
+  { id: 'canal', title: 'Canal Lock', act: 4, exits: ['aqueduct', 'watchtower', 'spillway'] },
+  { id: 'guildhall', title: 'Guild Hall', act: 4, exits: ['wharf', 'roastery', 'teahouse'] },
+  { id: 'sluicehouse', title: 'Sluice Keeper House', act: 2, exits: ['bridge', 'spillway'] },
+  { id: 'bargeyard', title: 'River Barge Yard', act: 4, exits: ['ferry', 'wharf'] },
+  { id: 'teahouse', title: 'Eaves Tea House', act: 1, exits: ['veranda', 'guildhall'] },
+  { id: 'spillway', title: 'Upper Stone Spillway', act: 4, exits: ['canal', 'sluicehouse'] },
 ];

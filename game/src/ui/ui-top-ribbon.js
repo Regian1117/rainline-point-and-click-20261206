@@ -11,9 +11,9 @@ export function renderTopFramingRibbon(ctx, topCopy = {}, storyRibbon = '') {
   ctx.stroke();
 
   const leftLabel = topCopy.left || 'RAINLINE · WHAT THE RAIN WASHES';
-  const rightLabel = topCopy.right || 'MONSOON FLOOD IN 5 BELLS · RE-READ: 14 NEW LINES';
-  drawMeasuredCrispText(ctx, leftLabel, 16, 16, 440, 17, '#ffe296', 'left');
-  drawMeasuredCrispText(ctx, rightLabel, 1008, 16, 530, 16, '#90eed2', 'right');
+  const rightLabel = topCopy.right || 'CHAPTER I · 16 NEW LINES TO RE-READ';
+  drawMeasuredCrispText(ctx, leftLabel, 16, 16, 460, 17, '#ffe49c', 'left');
+  drawMeasuredCrispText(ctx, rightLabel, 1008, 16, 530, 16, '#9cf2d6', 'right');
 
   if (storyRibbon) {
     paintStoryAnswerBanner(ctx, storyRibbon, 512, 54);

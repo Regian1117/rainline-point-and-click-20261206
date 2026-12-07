@@ -22,7 +22,7 @@ export function selectContextualProverbHint(state) {
 
 export function formatProverbGuideBadge(state) {
   const solved = Array.isArray(state.solvedPuzzles) ? state.solvedPuzzles.length : 0;
-  return `Proverbs Decoded: ${solved}/60`;
+  return `Proverbs Decoded: ${solved}/66`;
 }
 
 const SCENE_PROVERB_BANK = {

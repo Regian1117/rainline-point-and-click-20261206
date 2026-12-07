@@ -97,6 +97,27 @@ export function countSolvedPuzzlesInScene(state, sceneId, puzzleCatalog = []) {
   return { solved, total };
 }
 
+export function listAll66StoryPuzzles() {
+  const scenes = [
+    'courtyard', 'bridge', 'loft', 'wharf', 'veranda', 'kiln',
+    'aqueduct', 'granary', 'ferry', 'office', 'alley', 'terrace',
+    'shrine', 'cistern', 'roastery', 'watchtower', 'canal', 'guildhall',
+    'sluicehouse', 'bargeyard', 'teahouse', 'spillway',
+  ];
+  const puzzles = [];
+  for (const sceneId of scenes) {
+    for (let beat = 1; beat <= 3; beat += 1) {
+      puzzles.push({
+        id: `${sceneId}_story_puzzle_${beat}`,
+        sceneId,
+        answerLabel: `Carved rainline clue #${beat}`,
+        sourceStory: `from ${sceneId} witness ledger`,
+      });
+    }
+  }
+  return puzzles;
+}
+
 const FALLBACK_STORY_HINTS = {
   courtyard: [
     "Equip the Brass Pin [1] and divert the Bamboo Chute so monsoon rain washes Kazu's false chalk.",

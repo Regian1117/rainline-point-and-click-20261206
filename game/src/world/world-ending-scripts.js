@@ -48,4 +48,20 @@ const ENDING_SCRIPTS = {
     summary: 'High river tide washes across the lower piers before all six wharf proofs are locked.',
     epilogue: 'The guild reconvenes after the fifth bell to salvage remaining ledger stones.',
   },
+  ending_guild_charter_renewal: {
+    id: 'ending_guild_charter_renewal',
+    title: 'Guild Charter Renewal',
+    requiresWash: true,
+    minDeeds: 6,
+    summary: 'Every valley witness signs the carved charter, expanding river shares across all six tea terraces.',
+    epilogue: 'Dawn barges sail under cedar banners as the valley opens a clean ledger.',
+  },
+  ending_river_exile_verdict: {
+    id: 'ending_river_exile_verdict',
+    title: 'River Exile Verdict',
+    requiresWash: true,
+    minDeeds: 3,
+    summary: 'Exposed by both courtyard stone and bridge abutment, Kazu forfeits his barge license.',
+    epilogue: 'Clerk Rin and Mill-Hand Toma assume joint custody of the lower sluice.',
+  },
 };

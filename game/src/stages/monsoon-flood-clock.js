@@ -19,12 +19,13 @@ export function formatMonsoonTopStrip(state, rereadCounter = '') {
   const sceneTitle = TOP_SCENE_TITLES[sceneKey] || 'WHAT THE RAIN WASHES';
   const bells = Math.max(1, state.floodBell || 5);
   const bellWord = bells === 1 ? 'BELL' : 'BELLS';
-  const rightReread = rereadCounter || `RE-READ: ${state.rereadLines || 14} NEW LINES`;
+  const lines = state.rereadLines || 16;
 
-  const rightText =
-    sceneKey === 'wharf'
-      ? `DAWN HARBOR VERDICT · RE-READ: ${state.rereadLines || 6} CHANGED CONTRACTS`
-      : `MONSOON FLOOD IN ${bells} ${bellWord} · ${rightReread}`;
+  let rightText = `MONSOON FLOOD IN ${bells} ${bellWord} · ${rereadCounter || `RE-READ: ${lines} NEW LINES`}`;
+  if (sceneKey === 'courtyard') rightText = `CHAPTER I · ${lines} NEW LINES TO RE-READ`;
+  else if (sceneKey === 'bridge') rightText = `CHAPTER II · ${state.rereadLines || 14} NEW LINES TO RE-READ`;
+  else if (sceneKey === 'loft') rightText = `CHAPTER III · ${lines} NEW LINES TO RE-READ`;
+  else if (sceneKey === 'wharf') rightText = `FINAL CHAPTER · ${state.rereadLines || 6} CHANGED CONTRACTS`;
 
   return {
     left: `RAINLINE · ${sceneTitle}`,
@@ -33,7 +34,7 @@ export function formatMonsoonTopStrip(state, rereadCounter = '') {
 }
 
 export function getRainlineScopeFooter() {
-  return '18 scenes · 162 hotspots · 60 puzzles solved from the story · 10 villagers remember 68 deeds · 1420 lines to read · 4 endings';
+  return '22 SCENES · 198 HOTSPOTS · 66 PUZZLES SOLVED FROM THE STORY · 22 VILLAGERS REMEMBER 96 DEEDS · 1540 LINES TO READ · 6 ENDINGS';
 }
 
 export function computeMonsoonSurgeLevel(floodBell) {

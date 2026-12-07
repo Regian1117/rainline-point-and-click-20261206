@@ -13,25 +13,25 @@ export function renderBranchingChoiceCards(
   for (let i = 0; i < choices.length; i += 1) {
     const choice = choices[i];
     const r = cardRects[i];
-    const isActive = i === hoverIndex || i === selectedIndex;
-    const fill = isActive ? 'rgba(42, 29, 17, 0.96)' : 'rgba(17, 21, 27, 0.92)';
-    const border = isActive ? '#ffd86b' : '#58c4a6';
+    const isActive = i === hoverIndex || i === selectedIndex || Boolean(choice.memoryTag);
+    const border = isActive ? '#e3a229' : '#6c4928';
 
-    paintDockFramePanel(ctx, r.x, r.y, r.w, r.h, fill, border, isActive ? 3 : 2);
+    paintWarmParchmentCard(ctx, r.x, r.y, r.w, r.h, border, isActive ? 3.4 : 2.4);
 
     const hasTag = Boolean(choice.memoryTag);
-    const labelY = hasTag ? r.y + 21 : r.y + r.h * 0.5;
-    drawMeasuredCrispText(ctx, choice.label, r.x + 20, labelY, r.w - 40, 18, '#fff5dc', 'left');
+    const labelY = hasTag ? r.y + 23 : r.y + r.h * 0.5;
+    drawMeasuredCrispText(ctx, choice.label, r.x + 22, labelY, r.w - 44, 20, '#21130a', 'left');
 
     if (hasTag) {
+      paintDockFramePanel(ctx, r.x + 22, r.y + 42, r.w - 44, 24, '#144f3d', '#4fd4aa', 1.6);
       drawMeasuredCrispText(
         ctx,
         choice.memoryTag,
-        r.x + 26,
-        r.y + 44,
-        r.w - 52,
+        r.x + 34,
+        r.y + 54,
+        r.w - 68,
         15,
-        '#7ef5ce',
+        '#d9fff2',
         'left'
       );
     }
@@ -44,10 +44,10 @@ export function buildLoftChoiceRects(count = 2) {
   const rects = [];
   for (let i = 0; i < count; i += 1) {
     rects.push({
-      x: 78,
-      y: 334 + i * 78,
-      w: 868,
-      h: 64,
+      x: 68,
+      y: 352 + i * 82,
+      w: 888,
+      h: 72,
     });
   }
   return rects;
@@ -69,4 +69,4 @@ export function hitTestChoiceCards(rects = [], pointerX = 0, pointerY = 0) {
   return -1;
 }
 
-import { drawMeasuredCrispText, paintDockFramePanel } from '../hud/dock-memory-satchel-ui.js';
+import { drawMeasuredCrispText, paintDockFramePanel, paintWarmParchmentCard } from '../hud/dock-memory-satchel-ui.js';

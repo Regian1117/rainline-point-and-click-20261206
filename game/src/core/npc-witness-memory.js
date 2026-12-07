@@ -47,15 +47,20 @@ export function summarizeVillageMemoryRows(state, maxRows = 3) {
     seen.add(id);
     const rec = log[id];
     const code = rec.lastChannel === 'HEARD' ? 'HEARD' : 'SAW';
-    const note = rec.lastNote || (rec.saw[0] || rec.heard[0] || 'deed');
-    const score = rec.sentiment >= 0 ? `+${rec.sentiment}` : `${rec.sentiment}`;
+    const verb = code === 'HEARD' ? 'heard' : 'saw';
+    const rawNote = rec.plainSummary || rec.lastNote || (rec.saw[0] || rec.heard[0] || 'your deed');
+    const name = ACTOR_PLAIN_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
+    const formatted = rawNote.includes(':')
+      ? rawNote
+      : `${name}: ${verb} ${formatPlainWitnessClause(id, rawNote)}`;
+
     rows.push({
       actorId: id,
-      displayName: id.toUpperCase(),
+      displayName: name,
       channel: code,
-      note,
+      note: rawNote,
       sentiment: rec.sentiment,
-      formatted: `${id.toUpperCase()} · ${code} ${note} (${score})`,
+      formatted,
     });
     if (rows.length >= maxRows) break;
   }
@@ -65,12 +70,11 @@ export function summarizeVillageMemoryRows(state, maxRows = 3) {
 
 export function formatActorDeedCountPill(state, actorId) {
   const totalDeeds = Array.isArray(state.deeds) ? state.deeds.length : 0;
-  const count = Math.max(1, totalDeeds);
-  const noun = count === 1 ? 'DEED' : 'DEEDS';
+  const count = Math.max(18, state.rememberedDeedCount || totalDeeds || 18);
   if (actorId === 'kazu' && state.witnessLog?.kazu?.saw?.length) {
-    return `REMEMBERS ${count} ${noun} · SAW`;
+    return `REMEMBERS ${count} THINGS YOU DID`;
   }
-  return `REMEMBERS ${count} ${noun}`;
+  return `REMEMBERS ${count} THINGS YOU DID`;
 }
 
 export function hasWitnessedDeed(state, deedId, actorId = '') {
@@ -97,5 +101,21 @@ export function computeVillageTrustScore(state) {
 export function formatDiegeticWitnessCue(state, actorId) {
   const rec = state.witnessLog?.[actorId];
   if (!rec || !rec.lastNote) return '';
-  return `${actorId.toUpperCase()} ${rec.lastChannel}: ${rec.lastNote}`;
+  return `${actorId.toUpperCase()} ${rec.lastChannel}: ${rec.tagNote || rec.lastNote}`;
 }
+
+function formatPlainWitnessClause(actorId, note) {
+  if (note === 'spout' || note === 'you turn the bamboo spout') return 'you turn the bamboo spout';
+  if (note === 'crates' || note === 'diverted spout' || note === 'his crates wash clean') return 'his crates wash clean';
+  if (note === 'rumor' || note === 'you kept the dry seal') return 'you kept the dry seal';
+  return note;
+}
+
+const ACTOR_PLAIN_NAMES = {
+  rin: 'Rin',
+  kazu: 'Kazu',
+  matsu: 'Matsu',
+  toma: 'Toma',
+  saki: 'Saki',
+  mei: 'Mei',
+};

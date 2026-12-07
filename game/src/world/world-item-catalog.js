@@ -47,7 +47,7 @@ const CATALOG_ITEMS = {
   amber_flask: {
     id: 'amber_flask',
     name: 'Amber Oil Flask',
-    shortLabel: 'Oil Flask',
+    shortLabel: 'Amber Oil Flask',
     badgeColor: '#f29e38',
     useHint: 'Lubricates seized cedar sluice-wheel bearings.',
     inspectText: 'Pressed camellia oil warmed over the sorting-loft charcoal brazier.',
@@ -55,7 +55,7 @@ const CATALOG_ITEMS = {
   mill_gear_key: {
     id: 'mill_gear_key',
     name: 'Mill Gear Key',
-    shortLabel: 'Gear Key',
+    shortLabel: 'Mill Gear Key',
     badgeColor: '#9db4bd',
     useHint: 'Engages waterwheel shaft pawls on the bridge.',
     inspectText: 'Iron spline key stamped with Elder Matsu’s workshop mark.',
@@ -63,7 +63,7 @@ const CATALOG_ITEMS = {
   river_charter: {
     id: 'river_charter',
     name: 'River Charter',
-    shortLabel: 'Charter',
+    shortLabel: 'River Charter',
     badgeColor: '#e7ddc4',
     useHint: 'Cites original monsoon floodgate bylaws.',
     inspectText: 'Stitched hemp parchment listing pre-storm tea barge rights.',
@@ -79,7 +79,7 @@ const CATALOG_ITEMS = {
   ledger_slab: {
     id: 'ledger_slab',
     name: 'Carved Debt Slab',
-    shortLabel: 'Debt Slab',
+    shortLabel: 'Carved Slab',
     badgeColor: '#5bf5c4',
     useHint: 'Proves washed stone contracts at the Guild Wharf Board.',
     inspectText: 'Emerald-inlaid stone rubbing matching the courtyard wall.',

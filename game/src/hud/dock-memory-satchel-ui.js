@@ -1,103 +1,109 @@
 export function renderUnifiedMemoryDock(ctx, state, painters = {}) {
   ctx.save();
-  // Unified lacquer-bordered bottom dock (y = 504..616 = 17.5% <= 18% viewport height)
-  paintDockFramePanel(ctx, 2, 504, 1020, 112, '#14110f', '#c9a154', 3.5);
+  // Unified walnut-and-brass bottom dock (y = 516..618, 102px height)
+  paintDockFramePanel(ctx, 2, 516, 1020, 102, '#1d1510', '#d1a858', 3.2);
 
-  // Zone Dividers: Left 44% (x=2..452), Center 22% (x=452..676), Right 34% (x=676..1022)
-  ctx.strokeStyle = '#755b33';
-  ctx.lineWidth = 2.5;
+  // Zone Dividers: Left 22% (x=2..228), Center 42% (x=228..658), Right 36% (x=658..1022)
+  ctx.strokeStyle = '#7e6036';
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(452, 506);
-  ctx.lineTo(452, 614);
-  ctx.moveTo(676, 506);
-  ctx.lineTo(676, 614);
+  ctx.moveTo(228, 518);
+  ctx.lineTo(228, 616);
+  ctx.moveTo(658, 518);
+  ctx.lineTo(658, 616);
   ctx.stroke();
 
-  // LEFT ZONE (44%): Hand-painted portrait + nameplate + REMEMBERS N DEEDS + 21px sans-serif dialogue
-  const portraitId = state.dialogue?.portrait || 'rin';
-  if (typeof painters.paintPortrait === 'function') {
-    painters.paintPortrait(ctx, portraitId, 12, 514, 78, 92);
+  // LEFT ZONE (22%): 5 BELLS TO HIGH WATER + 5 brass-bell pips + [J] Journal button
+  drawMeasuredCrispText(ctx, '5 BELLS TO HIGH WATER', 115, 531, 208, 13, '#ffe28e', 'center');
+  const bellsLit = Number.isFinite(state.bellsLit) ? state.bellsLit : Math.max(1, Math.min(5, state.floodBell || 3));
+  for (let i = 0; i < 5; i += 1) {
+    paintBrassBellGaugePip(ctx, 32 + i * 41, 556, i < bellsLit);
   }
-  const speaker = String(state.dialogue?.speaker || 'CLERK RIN').toUpperCase();
-  drawMeasuredCrispText(ctx, speaker, 100, 526, 174, 17, '#ffd773', 'left');
+  paintDockActionButton(ctx, 14, 580, 202, 28, '[J] Journal · Click to re-read', Boolean(state.journalOpen));
 
-  const deedPill = painters.deedBadgeText || `REMEMBERS ${Math.max(3, state.deeds?.length || 3)} DEEDS`;
-  paintDockFramePanel(ctx, 278, 513, 166, 26, '#17332f', '#54d9b2', 2);
-  drawMeasuredCrispText(ctx, deedPill, 361, 526, 154, 13, '#94fae0', 'center');
-
-  paintDockDialogueLines(ctx, state.dialogue?.text || '', 100, 556, 342);
-
-  // CENTER ZONE (22%): VILLAGE MEMORY 3-row SAW/HEARD sentiment ledger
-  drawMeasuredCrispText(ctx, 'VILLAGE MEMORY', 564, 521, 208, 14, '#f7cf72', 'center');
-  const rows = Array.isArray(painters.memoryRows) ? painters.memoryRows : [];
-  for (let i = 0; i < 3; i += 1) {
-    const ry = 537 + i * 24;
-    const row = rows[i];
-    paintDockFramePanel(ctx, 462, ry, 204, 21, '#1a2028', '#3c4c5c', 1.4);
-    if (row) {
-      const color = row.sentiment >= 0 ? '#90f2d2' : '#ffad94';
-      drawMeasuredCrispText(ctx, row.formatted, 469, ry + 11, 190, 12, color, 'left');
-    }
-  }
-
-  // RIGHT ZONE (34%): Four 56x56px satchel slots + concise 2-word labels + [J]/[H] buttons
+  // CENTER ZONE (42%): SORA CARRIES · 4 OBJECTS (60x60px warm cream-parchment cards)
+  drawMeasuredCrispText(ctx, 'SORA CARRIES · 4 OBJECTS', 443, 529, 390, 13, '#ffe28e', 'center');
   const satchel = Array.isArray(state.satchel) ? state.satchel : [];
   for (let i = 0; i < 4; i += 1) {
-    const sx = 686 + i * 62;
-    const sy = 515;
+    const sx = 252 + i * 104;
+    const sy = 539;
     const item = satchel[i];
     const selected = state.selectedSlot === i;
-    paintDockFramePanel(
-      ctx,
-      sx,
-      sy,
-      56,
-      56,
-      selected ? '#2e2416' : '#1b1d22',
-      selected ? '#ffd86b' : '#735e3c',
-      selected ? 3.2 : 2.2
-    );
+    paintWarmParchmentCard(ctx, sx, sy, 60, 60, selected ? '#ffe074' : '#735432', selected ? 3.2 : 2.2);
     if (item && typeof painters.paintSatchelIcon === 'function') {
-      painters.paintSatchelIcon(ctx, item.id, sx + 3, sy + 3, 50);
+      painters.paintSatchelIcon(ctx, item.id, sx + 4, sy + 4, 52);
       drawMeasuredCrispText(
         ctx,
         item.shortLabel || item.name,
-        sx + 28,
-        586,
-        58,
-        11,
-        selected ? '#ffe69c' : '#d5d8de',
+        sx + 30,
+        608,
+        96,
+        12,
+        selected ? '#ffe79c' : '#f0e7d4',
         'center'
       );
     }
   }
 
-  paintDockActionButton(ctx, 938, 515, 76, 42, '[J] Journal', Boolean(state.journalOpen));
-  paintDockActionButton(ctx, 938, 564, 76, 42, '[H] Hints', false);
+  // RIGHT ZONE (36%): THE VALLEY REMEMBERS · N OF YOUR DEEDS (plain-English rows, zero score math)
+  const deedCount = Math.max(18, state.rememberedDeedCount || state.deeds?.length || 18);
+  drawMeasuredCrispText(
+    ctx,
+    `THE VALLEY REMEMBERS · ${deedCount} OF YOUR DEEDS`,
+    840,
+    529,
+    344,
+    13,
+    '#ffe28e',
+    'center'
+  );
+  const rows = Array.isArray(painters.memoryRows) ? painters.memoryRows : [];
+  for (let i = 0; i < 3; i += 1) {
+    const ry = 540 + i * 24;
+    const row = rows[i];
+    paintDockFramePanel(ctx, 670, ry, 340, 21, '#231e19', '#5a4a36', 1.4);
+    if (row) {
+      const positive = row.sentiment >= 0;
+      drawMeasuredCrispText(ctx, positive ? '✓' : '!', 682, ry + 11, 16, 13, positive ? '#7cf5c8' : '#ffc06b', 'center');
+      drawMeasuredCrispText(ctx, row.formatted, 696, ry + 11, 306, 13, '#f7f1e2', 'left');
+    }
+  }
 
-  // Bottom Scope Footer (y = 616..640)
-  ctx.fillStyle = '#0b1015';
-  ctx.fillRect(0, 616, 1024, 24);
-  const scopeText = painters.scopeFooter || '';
-  drawMeasuredCrispText(ctx, scopeText, 512, 628, 1004, 15, '#d5e8e1', 'center');
+  // Bottom Scope Footer (y = 618..640)
+  ctx.fillStyle = '#0e1318';
+  ctx.fillRect(0, 618, 1024, 22);
+  drawMeasuredCrispText(ctx, painters.scopeFooter || '', 512, 629, 1004, 13.5, '#dceee6', 'center');
   ctx.restore();
 }
 
 export function hitTestUnifiedDockRegion(x, y) {
-  if (y < 504 || y > 616) return null;
+  if (y < 516 || y > 618) return null;
   for (let i = 0; i < 4; i += 1) {
-    const sx = 686 + i * 62;
-    if (x >= sx && x <= sx + 56 && y >= 514 && y <= 596) {
+    const sx = 252 + i * 104;
+    if (x >= sx - 6 && x <= sx + 66 && y >= 538 && y <= 614) {
       return { type: 'satchel', index: i };
     }
   }
-  if (x >= 938 && x <= 1014 && y >= 515 && y <= 557) {
+  if (x >= 14 && x <= 216 && y >= 580 && y <= 608) {
     return { type: 'journal' };
   }
-  if (x >= 938 && x <= 1014 && y >= 564 && y <= 606) {
-    return { type: 'hints' };
-  }
   return null;
+}
+
+export function paintWarmParchmentCard(ctx, x, y, w, h, borderColor = '#5b391e', lineWidth = 2.6) {
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, y, x, y + h);
+  grad.addColorStop(0, '#fcf4df');
+  grad.addColorStop(1, '#ecd6ab');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = lineWidth;
+  ctx.strokeRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(130, 92, 42, 0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
+  ctx.restore();
 }
 
 export function drawMeasuredCrispText(ctx, text, x, y, maxWidth, baseSize, color, align = 'left') {
@@ -123,28 +129,21 @@ export function paintDockFramePanel(ctx, x, y, w, h, fillColor, borderColor, lin
   ctx.strokeRect(x, y, w, h);
 }
 
-function paintDockDialogueLines(ctx, text, x, y, maxWidth) {
+function paintBrassBellGaugePip(ctx, cx, cy, lit) {
   ctx.save();
-  ctx.font = '600 18px "Segoe UI", Arial, sans-serif';
-  ctx.fillStyle = '#f8f2e2';
-  ctx.textBaseline = 'middle';
-  const words = String(text).split(' ');
-  const lines = ['', '', ''];
-  let idx = 0;
-  for (const word of words) {
-    const cand = lines[idx] ? `${lines[idx]} ${word}` : word;
-    if (ctx.measureText(cand).width <= maxWidth) {
-      lines[idx] = cand;
-    } else if (idx < 2) {
-      idx += 1;
-      lines[idx] = word;
-    }
-  }
-  for (let i = 0; i < 3; i += 1) {
-    if (lines[i]) {
-      ctx.fillText(lines[i], x, y + i * 22, maxWidth);
-    }
-  }
+  ctx.fillStyle = lit ? '#ffd366' : '#3a4954';
+  ctx.strokeStyle = lit ? '#fff2b8' : '#657a88';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy + 8);
+  ctx.quadraticCurveTo(cx - 8, cy - 10, cx, cy - 11);
+  ctx.quadraticCurveTo(cx + 8, cy - 10, cx + 10, cy + 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy + 10, 2.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -155,9 +154,9 @@ function paintDockActionButton(ctx, x, y, w, h, label, active) {
     y,
     w,
     h,
-    active ? '#3c2d19' : '#1b2833',
-    active ? '#ffd86b' : '#6cb9aa',
-    2.6
+    active ? '#4d3518' : '#243440',
+    active ? '#ffe074' : '#74cbb8',
+    2.2
   );
-  drawMeasuredCrispText(ctx, label, x + w * 0.5, y + h * 0.5, w - 10, 14, '#f7f4ea', 'center');
+  drawMeasuredCrispText(ctx, label, x + w * 0.5, y + h * 0.5 + 0.5, w - 12, 12.5, '#f8f2e4', 'center');
 }

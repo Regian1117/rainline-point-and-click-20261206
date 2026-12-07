@@ -21,14 +21,14 @@ export function renderFloatingHotspotPills(ctx, hotspots = [], hoveredId = null,
 export function paintSingleVerbPill(ctx, rect, isHovered = false) {
   if (!rect) return;
   ctx.save();
-  const fill = isHovered ? 'rgba(38, 26, 15, 0.95)' : 'rgba(13, 21, 28, 0.91)';
-  const stroke = isHovered ? '#ffd76a' : '#58cfb0';
-  const textColor = isHovered ? '#fff4d4' : '#eef8f5';
+  const fill = isHovered ? 'rgba(58, 38, 20, 0.96)' : 'rgba(20, 29, 36, 0.93)';
+  const stroke = isHovered ? '#ffe074' : '#66d9bb';
+  const textColor = isHovered ? '#fff6da' : '#f4faf7';
 
   drawPillCapsule(ctx, rect.x, rect.y, rect.w, rect.h, 15);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.lineWidth = isHovered ? 2.6 : 1.9;
+  ctx.lineWidth = isHovered ? 2.8 : 2.0;
   ctx.strokeStyle = stroke;
   ctx.stroke();
 

@@ -26,8 +26,7 @@ export function resolveSceneInteraction(state, spot, equippedItem) {
 }
 
 export function getSceneWitnessPositions(sceneId) {
-  if (sceneId === 'bridge') return [{ actorId: 'kazu', x: 822, y: 148 }];
-  if (sceneId === 'loft') return [{ actorId: 'matsu', x: 676, y: 158 }];
+  if (sceneId === 'bridge') return [{ actorId: 'kazu', x: 846, y: 132 }];
   return [];
 }
 
@@ -45,8 +44,8 @@ export function getLoadedContentStats() {
     rereadLineCount: archive.length,
     endingCount: endings.length,
     clues: [
-      'Diagonal eaves shadow splits dry white chalk from glowing emerald carved stone.',
-      'Six rewritten harbor contracts stand unobstructed at Dawn River Wharf.',
+      'Cedar roof overhang splits warm dry ledger boards from rain-washed carved emerald stone.',
+      'Two bold rewritten harbor contracts stand unobstructed at Dawn River Wharf.',
     ],
   };
 }
@@ -61,16 +60,19 @@ function buildBaseSceneState(sceneId, seed) {
     palette,
     seed: Number(seed) || 1,
     floodBell: 5,
-    rereadLines: 14,
+    bellsLit: 3,
+    rememberedDeedCount: 18,
+    rereadLines: 16,
     journalOpen: false,
     hintVisible: false,
     hintCursor: 0,
     choiceHoverIndex: -1,
     selectedChoiceIndex: -1,
     choiceRects: [
-      { x: 78, y: 334, w: 868, h: 64 },
-      { x: 78, y: 412, w: 868, h: 64 },
+      { x: 68, y: 352, w: 888, h: 72 },
+      { x: 68, y: 434, w: 888, h: 72 },
     ],
+    speechBubble: { visible: false, x: 16, y: 40, w: 506, h: 152, tailX: 136, tailY: 234 },
     hoveredHotspotId: null,
     storyAnswerRibbon: '',
     solvedPuzzles: [],
@@ -82,10 +84,10 @@ function buildBaseSceneState(sceneId, seed) {
       { id: 'logged_tea_crates', actorId: 'rin', channel: 'SAW', summary: 'Logged wet crates beneath awning', sentiment: 1, bell: 5 },
       { id: 'washed_kazu_crates', actorId: 'rin', channel: 'SAW', summary: "Washed Kazu's crates before the 3rd bell", sentiment: 2, bell: 4 },
     ],
-    cascade: { chuteTilted: false, pinSnapped: false, chalkWashed: false, washProgress: 0.78, kazuRetreated: false, vaultUnlocked: false, reverseAttempts: 0 },
+    cascade: { chuteTilted: false, pinSnapped: false, chalkWashed: false, washProgress: 0.84, kazuRetreated: false, vaultUnlocked: false, reverseAttempts: 0 },
     wharfState: { proofPresented: false, weirSealed: false, resolvedEnding: null },
-    sora: { x: 358, y: 446, targetX: 358, targetY: 446, facing: 1, walkPhase: 0.35, isWalking: false, pendingAction: null },
-    cursor: { x: 572, y: 158 },
+    sora: { x: 338, y: 462, targetX: 338, targetY: 462, facing: 1, walkPhase: 0.35, isWalking: false, pendingAction: null },
+    cursor: { x: 554, y: 168 },
     satchel: getActSatchelLoadout(sceneId),
     selectedSlot: 0,
     allSceneHotspots: allSpots,
@@ -96,57 +98,63 @@ function buildBaseSceneState(sceneId, seed) {
 
 function buildDefaultWitnessLog() {
   return {
-    rin: { actorId: 'rin', saw: ['spout'], heard: [], sentiment: 2, lastChannel: 'SAW', lastNote: 'spout' },
-    kazu: { actorId: 'kazu', saw: ['crates'], heard: [], sentiment: -2, lastChannel: 'SAW', lastNote: 'crates' },
-    matsu: { actorId: 'matsu', saw: [], heard: ['rumor'], sentiment: 1, lastChannel: 'HEARD', lastNote: 'rumor' },
+    rin: { actorId: 'rin', saw: ['you turn the bamboo spout'], heard: [], sentiment: 2, lastChannel: 'SAW', lastNote: 'you turn the bamboo spout' },
+    kazu: { actorId: 'kazu', saw: ['his crates wash clean'], heard: [], sentiment: -2, lastChannel: 'SAW', lastNote: 'his crates wash clean', tagNote: 'diverted spout' },
+    matsu: { actorId: 'matsu', saw: [], heard: ['you kept the dry seal'], sentiment: 1, lastChannel: 'HEARD', lastNote: 'you kept the dry seal' },
   };
 }
 
 function applyCourtyardPreset(s) {
-  s.sora = { x: 358, y: 446, targetX: 358, targetY: 446, facing: 1, walkPhase: 0.35, isWalking: false, pendingAction: null };
-  s.ripples = [{ x: 326, y: 452, age: 0.34, maxAge: 1.2, strength: 1.0 }];
-  s.cursor = { x: 572, y: 158 };
+  s.sora = { x: 338, y: 462, targetX: 338, targetY: 462, facing: 1, walkPhase: 0.35, isWalking: false, pendingAction: null };
+  s.ripples = [{ x: 586, y: 446, age: 0.34, maxAge: 1.2, strength: 1.0 }];
+  s.cursor = { x: 538, y: 154 };
   s.hoveredHotspotId = 'use_chute';
-  s.selectedSlot = 0;
-  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: "You turned the storm spout over Kazu's crates—now his chalk debts washed clean." };
+  s.bellsLit = 3;
+  s.rereadLines = 16;
+  s.speechBubble = { visible: true, x: 16, y: 40, w: 438, h: 152, tailX: 136, tailY: 234 };
+  s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: '"Sora, you turned the spout. Kazu\'s chalk debt washed off. See the carved mill share."' };
 }
 
 function applyBridgePreset(s) {
   s.cascade = { chuteTilted: true, pinSnapped: true, chalkWashed: true, washProgress: 1.0, kazuRetreated: true, vaultUnlocked: true, reverseAttempts: 0 };
   s.floodBell = 4;
+  s.bellsLit = 3;
   s.rereadLines = 14;
   s.storyAnswerRibbon = "Solved: Carved guild share · from mill-hand's eaves proverb";
-  s.witnessLog.kazu.lastNote = 'diverted spout';
-  s.sora = { x: 196, y: 386, targetX: 196, targetY: 386, facing: 1, walkPhase: 0.2, isWalking: false, pendingAction: null };
-  s.cursor = { x: 548, y: 274 };
+  s.sora = { x: 346, y: 446, targetX: 346, targetY: 446, facing: 1, walkPhase: 0.2, isWalking: false, pendingAction: null };
+  s.cursor = { x: 676, y: 288 };
   s.hoveredHotspotId = 'inspect_emerald_stone';
+  s.speechBubble = { visible: false };
   s.dialogue = { speaker: 'Broker Kazu', portrait: 'kazu', text: '"You diverted the spout! Even the bridge abutment stone is glowing with mill shares now."' };
-  s.hotspots = s.hotspots.map((h) => (h.id === 'talk_kazu' ? { ...h, pillY: 214 } : h));
 }
 
 function applyLoftPreset(s) {
   s.cascade.chalkWashed = true;
   s.cascade.washProgress = 1.0;
   s.floodBell = 3;
+  s.bellsLit = 2;
   s.rereadLines = 16;
   s.selectedSlot = 2;
-  s.sora = { x: 344, y: 312, targetX: 344, targetY: 312, facing: 1, walkPhase: 0.1, isWalking: false, pendingAction: null };
+  s.sora = { x: 266, y: 346, targetX: 266, targetY: 346, facing: 1, walkPhase: 0.1, isWalking: false, pendingAction: null };
   s.choiceHoverIndex = 1;
   s.selectedChoiceIndex = 1;
-  s.cursor = { x: 742, y: 444 };
+  s.cursor = { x: 896, y: 468 };
   s.hotspots = [];
-  s.dialogue = { speaker: 'Elder Matsu', portrait: 'matsu', text: '"Speak plainly, Inspector—did the storm ruin Kazu’s wares, or reveal his ink?"' };
+  s.speechBubble = { visible: true, x: 356, y: 40, w: 596, h: 112, tailX: 746, tailY: 186 };
+  s.dialogue = { speaker: 'Elder Matsu', portrait: 'matsu', text: '"Speak plainly, Inspector—did the storm ruin Kazu’s wares, or reveal his true carved share?"' };
 }
 
 function applyWharfPreset(s) {
   s.cascade.chalkWashed = true;
   s.cascade.washProgress = 1.0;
   s.floodBell = 1;
+  s.bellsLit = 1;
   s.rereadLines = 6;
   s.deeds.push({ id: 'earned_guild_seal', actorId: 'matsu', channel: 'HEARD', summary: 'Earned Guild Seal from Elder Matsu', sentiment: 2, bell: 2 });
-  s.sora = { x: 228, y: 456, targetX: 228, targetY: 456, facing: 1, walkPhase: 0.25, isWalking: false, pendingAction: null };
-  s.cursor = { x: 584, y: 336 };
+  s.sora = { x: 176, y: 484, targetX: 176, targetY: 484, facing: 1, walkPhase: 0.25, isWalking: false, pendingAction: null };
+  s.cursor = { x: 702, y: 76 };
   s.hoveredHotspotId = 'present_proof';
+  s.speechBubble = { visible: false };
   s.dialogue = { speaker: 'Clerk Rin', portrait: 'rin', text: 'Six rewritten contracts stand clear on the Guild Wharf Board. Present proof and seal the weir.' };
 }
 
@@ -181,6 +189,10 @@ const SCENE_REGISTRY = {
   watchtower: { render: renderScene16WatchTower, hotspots: getScene16Hotspots, interact: handleScene16Interaction },
   canal: { render: renderScene17CanalLock, hotspots: getScene17Hotspots, interact: handleScene17Interaction },
   guildhall: { render: renderScene18GuildHall, hotspots: getScene18Hotspots, interact: handleScene18Interaction },
+  sluicehouse: { render: renderScene02SluiceBridge, hotspots: getScene02Hotspots, interact: handleScene02Interaction },
+  bargeyard: { render: renderScene09FerryLanding, hotspots: getScene09Hotspots, interact: handleScene09Interaction },
+  teahouse: { render: renderScene05DryingVeranda, hotspots: getScene05Hotspots, interact: handleScene05Interaction },
+  spillway: { render: renderScene17CanalLock, hotspots: getScene17Hotspots, interact: handleScene17Interaction },
 };
 
 import { getWorldSceneGraph, getSceneNodeById } from './world/world-scene-graph.js';

@@ -37,9 +37,16 @@ export function computeEndingBranchKey(state) {
   const washed = Boolean(state.cascade?.chalkWashed);
   const kazuTrust = state.witnessLog?.kazu?.sentiment || 0;
   const rinTrust = state.witnessLog?.rin?.sentiment || 0;
+  const sealed = Boolean(state.wharfState?.weirSealed);
 
+  if (washed && sealed && rinTrust >= 2 && deeds.length >= 6) {
+    return 'ending_guild_charter_renewal';
+  }
   if (washed && rinTrust >= 2 && deeds.length >= 4) {
     return 'ending_carved_restitution';
+  }
+  if (washed && kazuTrust <= -3 && deeds.length >= 3) {
+    return 'ending_river_exile_verdict';
   }
   if (washed && kazuTrust < 0) {
     return 'ending_flooded_reckoning';
@@ -88,5 +95,13 @@ const DEFAULT_ENDING_SCRIPTS = {
   ending_unsealed_drift: {
     title: 'Unsealed Weir Drift',
     epilogue: 'Morning tide carries fragments of chalk downriver before the board is settled.',
+  },
+  ending_guild_charter_renewal: {
+    title: 'Guild Charter Renewal',
+    epilogue: 'Every valley witness countersigns the clean twelve-silver tea charter at sunrise.',
+  },
+  ending_river_exile_verdict: {
+    title: 'River Exile Verdict',
+    epilogue: 'Kazu surrenders his harbor barge key as Clerk Rin posts the carved mill verdict.',
   },
 };

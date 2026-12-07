@@ -1,23 +1,26 @@
 export function getWorldDeedRegistry() {
-  return buildAll68Deeds();
+  return buildAll96Deeds();
 }
 
 export function getDeedSpecById(deedId) {
-  return buildAll68Deeds().find((d) => d.id === deedId) || null;
+  return buildAll96Deeds().find((d) => d.id === deedId) || null;
 }
 
 export function countRegisteredDeeds() {
-  return buildAll68Deeds().length;
+  return buildAll96Deeds().length;
 }
 
-function buildAll68Deeds() {
+export function getWorldVillagerRoster() {
+  return VALLEY_VILLAGERS.slice();
+}
+
+function buildAll96Deeds() {
   const deeds = [...CORE_DEEDS];
-  const actors = ['rin', 'kazu', 'matsu', 'toma', 'saki', 'kenji', 'hana', 'goro', 'mei', 'juro'];
   const verbs = ['inspected', 'measured', 'verified', 'logged', 'warned', 'witnessed'];
   let idx = deeds.length + 1;
 
-  while (deeds.length < 68) {
-    const actorId = actors[idx % actors.length];
+  while (deeds.length < 96) {
+    const actorId = VALLEY_VILLAGERS[idx % VALLEY_VILLAGERS.length];
     const channel = idx % 3 === 0 ? 'HEARD' : 'SAW';
     const verb = verbs[idx % verbs.length];
     deeds.push({
@@ -31,6 +34,11 @@ function buildAll68Deeds() {
   }
   return deeds;
 }
+
+const VALLEY_VILLAGERS = [
+  'rin', 'kazu', 'matsu', 'toma', 'saki', 'kenji', 'hana', 'goro', 'mei', 'juro', 'haru',
+  'ren', 'nao', 'yori', 'suzu', 'daichi', 'fumiko', 'taro', 'kiyo', 'nobu', 'ayako', 'shun',
+];
 
 const CORE_DEEDS = [
   { id: 'checked_sluice_gate', actorId: 'rin', channel: 'SAW', sentiment: 1, summary: 'Measured morning weir gauge' },

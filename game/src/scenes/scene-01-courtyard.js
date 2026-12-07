@@ -1,52 +1,57 @@
 export function renderScene01Courtyard(ctx, state, t = 0) {
   const cascade = state.cascade || {};
-  const washRatio = Number.isFinite(cascade.washProgress) ? cascade.washProgress : 0.78;
+  const washRatio = Number.isFinite(cascade.washProgress) ? cascade.washProgress : 0.84;
   const physics = computeBambooChutePhysics(cascade, t);
 
   paintMountainMistBackdrop(ctx, {}, state.seed || 1, t);
-  paintWetSlateFlagstones(ctx, 352, 504, (state.seed || 1) + 20);
-  paintCedarEavesArchitecture(ctx, { pivotX: 558, edgeX: 356, edgeY: 212, seed: 5 }, 0.92, t);
-  paintMossyStoneMasonryWall(ctx, { x: 186, y: 168, w: 188, h: 188 }, washRatio, 11);
-  paintEmeraldStoneGlowPool(ctx, 286, 376, washRatio, t);
+  paintWetSlateFlagstones(ctx, 388, 516, (state.seed || 1) + 20, 456);
+  paintCedarEavesArchitecture(ctx, { pivotX: 552, edgeX: 448, edgeY: 206, seed: 5 }, 0.94, t);
+  paintMossyStoneMasonryWall(ctx, { x: 478, y: 224, w: 228, h: 176 }, washRatio, 11);
+  paintEmeraldStoneGlowPool(ctx, 612, 412, washRatio, t);
 
   paintKazuMarketStall(ctx, cascade.kazuRetreated, t);
-  paintTeaWorkshopProps(ctx, { brazierX: 146, brazierY: 344, basketX: 52, basketY: 318, jarsX: 384, jarsY: 336, chuteX: 562, chuteY: 168, physics }, 0.9, t);
+  paintRinLedgerTable(ctx, 174, 386);
+  paintTeaWorkshopProps(ctx, { brazierX: 268, brazierY: 368, basketX: 24, basketY: 344, jarsX: 412, jarsY: 362, chuteX: 486, chuteY: 196, physics }, 0.92, t);
 
   paintLanternWaterReflections(
     ctx,
     [
-      { x: 214, y: 392, radius: 132, color: '#ffbe55', alpha: 0.28 },
-      { x: 742, y: 422, radius: 112, color: '#8ad9ec', alpha: 0.2 },
+      { x: 186, y: 418, radius: 138, color: '#ffc25a', alpha: 0.36 },
+      { x: 748, y: 442, radius: 118, color: '#9ee6f6', alpha: 0.24 },
     ],
-    364,
+    396,
     17,
     t
   );
-  paintShimmeringEavesDripHighlights(ctx, 356, 558, 212, 32, t);
+  paintShimmeringEavesDripHighlights(ctx, 444, 548, 206, 36, t);
   paintSurfacePuddleRipples(ctx, state.ripples || []);
 
-  drawStorybookCharacterRig(ctx, 'kazu', cascade.kazuRetreated ? 842 : 792, 404, {
+  // Clerk Rin physically on the dry left side beside her ledger table
+  drawStorybookCharacterRig(ctx, 'rin', 136, 434, { facing: 1, scale: 1.04 });
+  drawStorybookCharacterRig(ctx, 'kazu', cascade.kazuRetreated ? 906 : 874, 412, {
     facing: -1,
-    scale: 1.0,
+    scale: 1.04,
     glaring: true,
     soaked: Boolean(cascade.chalkWashed),
   });
-  drawStorybookCharacterRig(ctx, 'sora', state.sora?.x || 358, state.sora?.y || 446, {
+  drawStorybookCharacterRig(ctx, 'sora', state.sora?.x || 338, state.sora?.y || 462, {
     facing: state.sora?.facing || 1,
-    scale: 1.08,
+    scale: 1.12,
+    pose: 'stride_reach',
     walkPhase: state.sora?.walkPhase || 0.35,
     isWalking: Boolean(state.sora?.isWalking),
-    hookGlow: state.hoveredHotspotId === 'use_chute',
+    hookGlow: true,
   });
 
-  paintMonsoonRainAtmosphere(ctx, { eavesSlope: 0.56, pivotX: 334, streakCount: 114 }, state.seed || 1, t);
+  paintMonsoonRainAtmosphere(ctx, { eavesSlope: 0.08, pivotX: 448, streakCount: 118 }, state.seed || 1, t);
+  paintHeroStoryDeductionBadge(ctx, 632, 448, 376, 58);
 }
 
 export function getScene01Hotspots(state) {
   const washed = Boolean(state?.cascade?.chalkWashed);
   return COURTYARD_HOTSPOTS.map((spot) => {
     if (spot.id === 'look_wall' && washed) {
-      return { ...spot, pill: 'LOOK · Carved Guild Share' };
+      return { ...spot, pill: 'LOOK · Washed Boundary Stone' };
     }
     return { ...spot };
   });
@@ -74,58 +79,101 @@ export function handleScene01Interaction(state, spot, equippedItem) {
   return { handled: true, mode: 'inspect', hotspotId: spot.id };
 }
 
+function paintRinLedgerTable(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = '#6b4222';
+  ctx.strokeStyle = '#22130b';
+  ctx.lineWidth = 2.2;
+  ctx.fillRect(x, y, 72, 12);
+  ctx.strokeRect(x, y, 72, 12);
+  ctx.fillRect(x + 6, y + 12, 10, 34);
+  ctx.strokeRect(x + 6, y + 12, 10, 34);
+  ctx.fillRect(x + 56, y + 12, 10, 34);
+  ctx.strokeRect(x + 56, y + 12, 10, 34);
+
+  // Open cream ledger book & inkstone
+  ctx.fillStyle = '#f6ecd2';
+  ctx.fillRect(x + 10, y - 8, 34, 8);
+  ctx.strokeRect(x + 10, y - 8, 34, 8);
+  ctx.fillStyle = '#262b30';
+  ctx.fillRect(x + 48, y - 6, 14, 6);
+  ctx.restore();
+}
+
 function paintKazuMarketStall(ctx, retreated = false, t = 0) {
   ctx.save();
-  paintWatercolorWashLayer(ctx, { x: 688, y: 236, w: 232, h: 160 }, ['#3a2b25', '#2a2221', '#1a1b20'], 19);
-  ctx.fillStyle = '#533522';
-  ctx.fillRect(698, 250, 14, 146);
-  ctx.fillRect(898, 250, 14, 146);
+  paintWatercolorWashLayer(ctx, { x: 714, y: 238, w: 234, h: 162 }, ['#5b4134', '#423331', '#2c2930'], 19);
+  ctx.fillStyle = '#684229';
+  ctx.fillRect(722, 254, 14, 146);
+  ctx.fillRect(924, 254, 14, 146);
 
   const stripes = 6;
-  const sw = 236 / stripes;
+  const sw = 240 / stripes;
   for (let i = 0; i < stripes; i += 1) {
-    ctx.fillStyle = i % 2 === 0 ? '#943c2c' : '#d5b988';
+    ctx.fillStyle = i % 2 === 0 ? '#a84230' : '#e6cb99';
     ctx.beginPath();
-    ctx.moveTo(684 + i * sw, 232);
-    ctx.lineTo(684 + (i + 1) * sw, 232);
-    ctx.lineTo(676 + (i + 1) * sw, 268);
-    ctx.lineTo(676 + i * sw, 268);
+    ctx.moveTo(710 + i * sw, 234);
+    ctx.lineTo(710 + (i + 1) * sw, 234);
+    ctx.lineTo(702 + (i + 1) * sw, 270);
+    ctx.lineTo(702 + i * sw, 270);
     ctx.closePath();
     ctx.fill();
   }
-  ctx.strokeStyle = '#1b1410';
+  ctx.strokeStyle = '#221610';
   ctx.lineWidth = 2.4;
-  ctx.strokeRect(682, 232, 236, 36);
+  ctx.strokeRect(708, 234, 240, 36);
 
   const crates = [
-    { x: 716, y: 334, w: 54, h: 42 },
-    { x: 774, y: 326, w: 58, h: 50 },
-    { x: 742, y: 294, w: 48, h: 36 },
+    { x: 726, y: 342, w: 54, h: 42 },
+    { x: 784, y: 334, w: 58, h: 50 },
+    { x: 752, y: 302, w: 48, h: 36 },
   ];
   for (const c of crates) {
-    ctx.fillStyle = '#75502c';
+    ctx.fillStyle = '#8e6136';
     ctx.fillRect(c.x, c.y, c.w, c.h);
     ctx.strokeRect(c.x, c.y, c.w, c.h);
-    ctx.fillStyle = 'rgba(130, 212, 236, 0.24)';
-    ctx.fillRect(c.x + 2, c.y + 2, c.w - 4, 8);
+    ctx.fillStyle = '#4e351e';
+    ctx.fillRect(c.x + 8, c.y, 6, c.h);
+    ctx.fillRect(c.x + c.w - 14, c.y, 6, c.h);
+    ctx.fillStyle = 'rgba(154, 228, 248, 0.34)';
+    ctx.fillRect(c.x + 2, c.y + 2, c.w - 4, 10);
   }
   const sway = Math.sin(t * 2.1) * 1.5;
-  ctx.fillStyle = retreated ? '#264d44' : '#3a2a20';
-  ctx.fillRect(838 + sway, 274, 58, 36);
-  ctx.strokeRect(838 + sway, 274, 58, 36);
+  ctx.fillStyle = retreated ? '#2d5c50' : '#4a3528';
+  ctx.fillRect(862 + sway, 276, 58, 36);
+  ctx.strokeRect(862 + sway, 276, 58, 36);
+  ctx.restore();
+}
+
+function paintHeroStoryDeductionBadge(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(12, 42, 36, 0.94)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#5ef2c2';
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(x, y, w, h);
+
+  ctx.fillStyle = '#90ffe0';
+  ctx.font = '700 13.5px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SOLVED FROM THE STORY: Wash the false ledger', x + 14, y + 20, w - 28);
+  ctx.fillStyle = '#f5ebd2';
+  ctx.font = '600 13px Georgia, serif';
+  ctx.fillText('"What rain washes, stone keeps" — Mill Proverb', x + 14, y + 41, w - 28);
   ctx.restore();
 }
 
 const COURTYARD_HOTSPOTS = [
-  { id: 'look_wall', verb: 'LOOK', title: 'Chalk-Washed Wall', pill: 'LOOK · Chalk-Washed Wall', primary: true, x: 280, y: 264, boxW: 156, boxH: 132, pillX: 188, pillY: 126, inspectText: 'Dry white chalk survives beneath cedar eaves while monsoon runoff reveals carved emerald shares.' },
-  { id: 'use_chute', verb: 'USE', title: 'Bamboo Chute', pill: 'USE · Bamboo Chute with Brass Pin', primary: true, x: 562, y: 168, boxW: 128, boxH: 68, pillX: 574, pillY: 72, inspectText: 'A pivoted bamboo gutter spout above Kazu’s stall; a brass pin locks its river notch.' },
-  { id: 'talk_kazu', verb: 'TALK', title: 'Broker Kazu', pill: 'TALK · Broker Kazu', primary: true, x: 794, y: 344, boxW: 84, boxH: 112, pillX: 826, pillY: 204, inspectText: 'Broker Kazu clutches his chalk ledger tightly beneath the dripping striped awning.' },
-  { id: 'vault_door', verb: 'LOOK', title: 'Tea Vault Shoji', pill: 'LOOK · Tea Vault Door', primary: false, x: 78, y: 262, boxW: 92, boxH: 158, pillX: 88, pillY: 160, inspectText: 'Warm paper shoji lantern glow shelters Clerk Rin’s inner vault archive.' },
-  { id: 'tea_baskets', verb: 'LOOK', title: 'Woven Tea Baskets', pill: 'LOOK · Tea Baskets', primary: false, x: 92, y: 340, boxW: 84, boxH: 48, pillX: 98, pillY: 310, inspectText: 'First-flush silver needle baskets sealed safely inside dry cedar shadow.' },
-  { id: 'charcoal_brazier', verb: 'USE', title: 'Charcoal Brazier', pill: 'USE · Charcoal Brazier', primary: false, x: 146, y: 344, boxW: 52, boxH: 44, pillX: 146, pillY: 310, inspectText: 'Warm cedar embers keep ink and oil supple despite rising monsoon mist.' },
-  { id: 'stoneware_jars', verb: 'LOOK', title: 'Stoneware Oil Jars', pill: 'LOOK · Stoneware Jars', primary: false, x: 396, y: 336, boxW: 64, boxH: 42, pillX: 396, pillY: 300, inspectText: 'Glazed jars and coiled hemp rope rest right along the diagonal rainline.' },
-  { id: 'drain_grate', verb: 'LOOK', title: 'Courtyard Stone Drain', pill: 'LOOK · Stone Drain', primary: false, x: 730, y: 424, boxW: 140, boxH: 48, pillX: 730, pillY: 384, inspectText: 'Storm runoff carries dissolved white chalk straight down toward the bridge.' },
-  { id: 'eaves_lantern', verb: 'LOOK', title: 'Paper Tea Lantern', pill: 'LOOK · Tea Lantern', primary: false, x: 214, y: 166, boxW: 44, boxH: 52, pillX: 214, pillY: 120, inspectText: 'Hand-oiled paper lantern casting golden warmth across dry cedar rafters.' },
+  { id: 'use_chute', verb: 'USE', title: 'Bamboo Chute', pill: 'USE · Bamboo Chute with Brass Pin', primary: true, x: 486, y: 196, boxW: 132, boxH: 68, pillX: 688, pillY: 48, inspectText: 'A pivoted bamboo gutter spout above Kazu’s stall; a brass pin locks its river notch.' },
+  { id: 'look_wall', verb: 'LOOK', title: 'Washed Boundary Stone', pill: 'LOOK · Washed Boundary Stone', primary: true, x: 612, y: 312, boxW: 188, boxH: 176, pillX: 624, pillY: 206, inspectText: 'Dry white chalk washes down to reveal twelve silver carved beneath the mossy stone.' },
+  { id: 'talk_kazu', verb: 'TALK', title: 'Broker Kazu', pill: 'TALK · Broker Kazu', primary: true, x: 890, y: 348, boxW: 86, boxH: 112, pillX: 896, pillY: 196, inspectText: 'Broker Kazu glares beside his soaked tea crates beneath the dripping striped awning.' },
+  { id: 'vault_door', verb: 'LOOK', title: 'Tea Vault Shelves', pill: 'LOOK · Tea Vault Door', primary: false, x: 64, y: 304, boxW: 92, boxH: 176, pillX: 64, pillY: 180, inspectText: 'Warm lantern glow illuminates Clerk Rin’s inner tea shelves and sealed jars.' },
+  { id: 'tea_baskets', verb: 'LOOK', title: 'Woven Tea Baskets', pill: 'LOOK · Tea Baskets', primary: false, x: 68, y: 364, boxW: 84, boxH: 48, pillX: 68, pillY: 320, inspectText: 'First-flush silver needle baskets sealed safely inside dry cedar shadow.' },
+  { id: 'charcoal_brazier', verb: 'USE', title: 'Charcoal Brazier', pill: 'USE · Charcoal Brazier', primary: false, x: 268, y: 368, boxW: 52, boxH: 44, pillX: 268, pillY: 320, inspectText: 'Warm cedar embers keep ink and oil supple despite rising monsoon mist.' },
+  { id: 'stoneware_jars', verb: 'LOOK', title: 'Stoneware Oil Jars', pill: 'LOOK · Stoneware Jars', primary: false, x: 424, y: 362, boxW: 64, boxH: 42, pillX: 424, pillY: 320, inspectText: 'Glazed jars and coiled hemp rope rest right beside the threshold stone.' },
+  { id: 'drain_grate', verb: 'LOOK', title: 'Courtyard Stone Drain', pill: 'LOOK · Stone Drain', primary: false, x: 738, y: 446, boxW: 140, boxH: 48, pillX: 738, pillY: 400, inspectText: 'Storm runoff carries dissolved white chalk straight down toward the bridge.' },
+  { id: 'eaves_lantern', verb: 'LOOK', title: 'Paper Tea Lantern', pill: 'LOOK · Tea Lantern', primary: false, x: 384, y: 224, boxW: 44, boxH: 52, pillX: 384, pillY: 176, inspectText: 'Crimson-and-gold paper lantern casting amber warmth across dry floorboards.' },
 ];
 
 import { paintMountainMistBackdrop } from '../art/art-mountain-mist.js';

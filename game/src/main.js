@@ -1,30 +1,30 @@
 import { stepRainlineWashAndExposure } from './core/rainline-wash-engine.js';
 import { paintWatercolorWashLayer } from './visual/watercolor-brush-engine.js';
+import { triggerBambooChuteCascade } from './core/bamboo-chute-cascade.js';
+import { recordWitnessDeedMemory, summarizeVillageMemoryRows, formatActorDeedCountPill } from './core/npc-witness-memory.js';
+import { resolveStoryDeductionStep, collectNextStoryHint } from './core/story-deduction-solver.js';
+import { computeRereadNoticeDelta, formatRereadTopCounter } from './core/reread-world-delta.js';
 import { renderUnifiedMemoryDock, hitTestUnifiedDockRegion } from './hud/dock-memory-satchel-ui.js';
 import { enqueueWalkAndArrivalAction, advanceWalkAndRipples } from './input/walk-action-queue.js';
 import { advanceMonsoonBellClock, formatMonsoonTopStrip, getRainlineScopeFooter } from './stages/monsoon-flood-clock.js';
 import { triggerMonsoonFoleyCue, initMonsoonAudioGraph, toggleMonsoonAudioMute } from './audio/monsoon-foley-synth.js';
 import { persistOrRestoreLedger } from './save/ledger-persistence-store.js';
-import { triggerBambooChuteCascade } from './core/bamboo-chute-cascade.js';
-import { recordWitnessDeedMemory, summarizeVillageMemoryRows, formatActorDeedCountPill } from './core/npc-witness-memory.js';
-import { resolveStoryDeductionStep, collectNextStoryHint } from './core/story-deduction-solver.js';
-import { computeRereadNoticeDelta, formatRereadTopCounter } from './core/reread-world-delta.js';
 import { buildMemoryAwareDialogue, selectDialogueReplyOption } from './dialogue/branching-memory-dialogue.js';
 import { applySatchelItemToHotspot, selectSatchelSlotIndex, cycleActiveSatchelSlot, readSatchelItemInspection } from './inventory/satchel-use-bridge.js';
 import { resolveHoveredVerbCursor, hitTestSceneHotspot } from './input/verb-cursor-resolver.js';
 import { evaluateWharfVerdictEnding } from './stages/verdict-ending-resolver.js';
 import { drawStorybookCharacterRig } from './visual/painterly-character-rig.js';
-import { createShotState, switchSceneState, renderActiveSceneWorld, resolveSceneInteraction, getSceneWitnessPositions, getLoadedContentStats } from './shots.js';
+import { paintCustomVerbCursor } from './art/art-verb-cursors.js';
+import { paintStorybookVillagerPortrait } from './art/art-villager-portraits.js';
 import { renderTopFramingRibbon } from './ui/ui-top-ribbon.js';
 import { renderFloatingHotspotPills } from './ui/ui-hotspot-pills.js';
 import { renderBranchingChoiceCards, hitTestChoiceCards } from './ui/ui-dialogue-choices.js';
-import { renderSceneWitnessTags } from './ui/ui-witness-ledger.js';
+import { renderSceneWitnessTags, renderStorybookSpeechBubble } from './ui/ui-witness-ledger.js';
 import { renderStoryJournalModal } from './ui/ui-story-journal.js';
 import { renderHintGuideCallout } from './ui/ui-hint-guide.js';
-import { paintCustomVerbCursor } from './art/art-verb-cursors.js';
-import { paintStorybookVillagerPortrait } from './art/art-villager-portraits.js';
 import { paintRichSatchelItemIcon } from './art/art-satchel-icons.js';
 import { getWorldSceneGraph } from './world/world-scene-graph.js';
+import { createShotState, switchSceneState, renderActiveSceneWorld, resolveSceneInteraction, getSceneWitnessPositions, getLoadedContentStats } from './shots.js';
 
 export function bootRainline() {
   const canvas = document.getElementById('rainline-canvas'); if (!canvas) return;
@@ -36,10 +36,11 @@ export function bootRainline() {
 
   const renderFrame = (t) => {
     ctx.clearRect(0, 0, 1024, 640);
-    if (state.backdropWashOverride) paintWatercolorWashLayer(ctx, { x: 0, y: 32, w: 1024, h: 472 });
+    if (state.backdropWashOverride) paintWatercolorWashLayer(ctx, { x: 0, y: 32, w: 1024, h: 484 });
     renderActiveSceneWorld(ctx, state, t);
     renderFloatingHotspotPills(ctx, state.hotspots, state.hoveredHotspotId, t);
     renderSceneWitnessTags(ctx, state, getSceneWitnessPositions(state.sceneId));
+    renderStorybookSpeechBubble(ctx, state, paintStorybookVillagerPortrait);
     if (state.sceneId === 'loft') renderBranchingChoiceCards(ctx, buildMemoryAwareDialogue(state, 'matsu').choices, state.choiceRects, state.choiceHoverIndex, state.selectedChoiceIndex);
     renderTopFramingRibbon(ctx, formatMonsoonTopStrip(state, formatRereadTopCounter(state)), state.storyAnswerRibbon);
     renderUnifiedMemoryDock(ctx, state, { paintPortrait: paintStorybookVillagerPortrait, paintSatchelIcon: paintRichSatchelItemIcon, memoryRows: summarizeVillageMemoryRows(state, 3), deedBadgeText: formatActorDeedCountPill(state, state.dialogue?.portrait || 'rin'), scopeFooter: getRainlineScopeFooter() });
@@ -51,8 +52,8 @@ export function bootRainline() {
     applySatchelItemToHotspot(state, spot.id, mode, {
       onTriggerChute: (st) => {
         const res = triggerBambooChuteCascade(st);
-        recordWitnessDeedMemory(st, 'rin', 'SAW', 'washed_kazu_crates', 'spout', 2);
-        recordWitnessDeedMemory(st, 'kazu', 'SAW', 'diverted_storm_spout', 'diverted spout', -2);
+        recordWitnessDeedMemory(st, 'rin', 'SAW', 'washed_kazu_crates', 'you turn the bamboo spout', 2);
+        recordWitnessDeedMemory(st, 'kazu', 'SAW', 'diverted_storm_spout', 'his crates wash clean', -2);
         resolveStoryDeductionStep(st, 'p01_b2_chute_pivot', 'brass_pin', CHUTE_STEPS);
         advanceMonsoonBellClock(st, 1, 'chute_cascade'); triggerMonsoonFoleyCue(audio, 'chalk_wash', 0.8);
         return res;
@@ -87,7 +88,6 @@ export function bootRainline() {
     if (dock) {
       if (dock.type === 'satchel') selectSatchelSlotIndex(state, dock.index);
       else if (dock.type === 'journal') state.journalOpen = !state.journalOpen;
-      else if (dock.type === 'hints') { state.hintVisible = !state.hintVisible; collectNextStoryHint(state); }
       return;
     }
     if (state.sceneId === 'loft') {
@@ -95,8 +95,8 @@ export function bootRainline() {
       if (idx >= 0) { selectDialogueReplyOption(state, idx, buildMemoryAwareDialogue(state, 'matsu').choices); return triggerMonsoonFoleyCue(audio, 'story_chime', 0.75); }
     }
     const spot = hitTestSceneHotspot(state, p.x, p.y);
-    if (spot) enqueueWalkAndArrivalAction(state, spot.x, Math.max(365, Math.min(470, spot.y + 80)), () => runHotspot(spot, 'left'));
-    else if (p.y >= 32 && p.y <= 504) enqueueWalkAndArrivalAction(state, p.x, p.y, null);
+    if (spot) enqueueWalkAndArrivalAction(state, spot.x, Math.max(365, Math.min(475, spot.y + 80)), () => runHotspot(spot, 'left'));
+    else if (p.y >= 32 && p.y <= 516) enqueueWalkAndArrivalAction(state, p.x, p.y, null);
   });
 
   window.addEventListener('keydown', (ev) => {

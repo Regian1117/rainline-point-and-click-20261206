@@ -60,10 +60,10 @@ export function formatMemoryTaggedChoice(choice, index, deeds = [], washed = fal
     ? deeds.find((d) => d.id === choice.requiresDeedId)
     : null;
   const tagText = matchedDeed
-    ? `[REMEMBERS: ${matchedDeed.summary}]`
+    ? `[MATSU REMEMBERS: ${matchedDeed.summary}]`
     : choice.memoryTag ||
       (index === 1 && washed
-        ? "[REMEMBERS: You washed Kazu's crates before the 3rd bell]"
+        ? "[MATSU REMEMBERS: You washed Kazu's crates before Bell 3]"
         : '');
 
   return {
@@ -100,12 +100,12 @@ function buildDefaultLoftChoices(washed) {
     },
     {
       id: 'reply_carved_stone',
-      label: 'Cite the carved stone debt',
+      label: 'Cite the carved stone debt revealed beneath the rainline',
       memoryTag: washed
-        ? "[REMEMBERS: You washed Kazu's crates before the 3rd bell]"
-        : '[REMEMBERS: You inspected the cedar rainline]',
+        ? "[MATSU REMEMBERS: You washed Kazu's crates before Bell 3]"
+        : '[MATSU REMEMBERS: You inspected the cedar rainline]',
       responseText:
-        'Matsu sets down his pipe: "You let the storm prove what chalk concealed. Carry the Guild Seal to Dawn Wharf."',
+        'Matsu sets down his tea bowl: "You let the storm prove what chalk concealed. Carry the Guild Seal to Dawn Wharf."',
       grantsDeedId: 'earned_guild_seal',
     },
   ];

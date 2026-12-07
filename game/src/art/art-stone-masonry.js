@@ -1,134 +1,150 @@
-export function paintMossyStoneMasonryWall(ctx, wallRect, washRatio = 0.75, seed = 11) {
-  const x = wallRect?.x ?? 186;
-  const y = wallRect?.y ?? 168;
+export function paintMossyStoneMasonryWall(ctx, wallRect, washRatio = 0.82, seed = 11) {
+  const x = wallRect?.x ?? 518;
+  const y = wallRect?.y ?? 224;
   const w = wallRect?.w ?? 188;
-  const h = wallRect?.h ?? 188;
+  const h = wallRect?.h ?? 176;
 
-  paintWatercolorWashLayer(ctx, { x, y, w, h }, ['#4a3d36', '#3a3433', '#272a2e'], seed);
+  paintWatercolorWashLayer(ctx, { x, y, w, h }, ['#646662', '#525857', '#40484b'], seed);
+  paintCutStoneBlocks(ctx, x, y, w, h, seed, true);
 
   ctx.save();
   const rng = createDeterministicRng(seed);
-  ctx.strokeStyle = '#1b1715';
-  ctx.lineWidth = 2;
-  for (let row = 0; row < 5; row += 1) {
-    const sy = y + row * (h / 5);
-    ctx.beginPath();
-    ctx.moveTo(x, sy);
-    ctx.lineTo(x + w, sy);
-    ctx.stroke();
-    const offset = row % 2 === 0 ? 28 : 54;
-    for (let sx = x + offset; sx < x + w - 12; sx += 58) {
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx, sy + h / 5);
-      ctx.stroke();
-    }
+  for (let m = 0; m < 6; m += 1) {
+    const mx = x + 16 + pullDeterministicFloat(rng) * (w - 32);
+    const my = y + 14 + pullDeterministicFloat(rng) * (h - 28);
+    paintGouacheDabCluster(ctx, mx, my, 18, 8, '#4c8664', 4, seed + m * 5);
   }
-
-  for (let m = 0; m < 4; m += 1) {
-    const mx = x + 18 + pullDeterministicFloat(rng) * (w - 36);
-    const my = y + 18 + pullDeterministicFloat(rng) * (h - 36);
-    paintGouacheDabCluster(ctx, mx, my, 18, 9, '#3a6b54', 4, seed + m * 5);
-  }
-
-  ctx.strokeStyle = '#201813';
+  ctx.strokeStyle = '#241c17';
   ctx.lineWidth = 3;
   ctx.strokeRect(x, y, w, h);
-  paintChalkVersusCarvedLedger(ctx, x + 10, y + 18, w - 20, h - 32, washRatio);
+  paintChalkVersusCarvedLedger(ctx, x + 8, y + 10, w - 16, h - 18, washRatio);
   ctx.restore();
 }
 
-export function paintChalkVersusCarvedLedger(ctx, x, y, w, h, washRatio = 0.75) {
-  const exposure = computeStoneContractExposure(0.68, washRatio, washRatio >= 0.85);
+export function paintChalkVersusCarvedLedger(ctx, x, y, w, h, washRatio = 0.82) {
+  const exposure = computeStoneContractExposure(0.74, washRatio, washRatio >= 0.85);
   ctx.save();
 
-  // Dry chalk overlay on left eaves-protected side
+  // Washed chalk claim visibly dissolving downward in rainwater
   ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
-  ctx.fillStyle = `rgba(246, 241, 228, ${exposure.chalkOpacity.toFixed(2)})`;
-  ctx.fillText('CHALK: 4 MON', x + 4, y + 20, w - 8);
-  ctx.fillText('KAZU CLAIM', x + 4, y + 42, w - 8);
+  ctx.fillStyle = `rgba(250, 245, 232, ${Math.max(0.55, exposure.chalkOpacity + 0.28).toFixed(2)})`;
+  ctx.fillText('CHALK: 4 MON', x + 4, y + 16, w - 8);
 
-  // Dripping dissolved chalk streaks where rain strikes
-  ctx.strokeStyle = `rgba(220, 232, 236, ${(exposure.chalkOpacity * 0.65).toFixed(2)})`;
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 5; i += 1) {
-    const dx = x + 22 + i * 32;
+  ctx.strokeStyle = 'rgba(232, 244, 246, 0.72)';
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < 6; i += 1) {
+    const dx = x + 14 + i * 26;
     ctx.beginPath();
-    ctx.moveTo(dx, y + 24);
-    ctx.lineTo(dx + 4, y + 64);
+    ctx.moveTo(dx, y + 20);
+    ctx.lineTo(dx + 3, y + 58);
     ctx.stroke();
   }
 
-  // Luminous emerald-carved real stone contract revealed beneath
-  ctx.fillStyle = `rgba(74, 245, 190, ${exposure.emeraldGlow.toFixed(2)})`;
-  ctx.font = '700 16px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('CARVED: 12 SILVER', x + 4, y + h - 42, w - 8);
-  ctx.fillText('MILL GUILD DEED', x + 4, y + h - 18, w - 8);
+  // Luminous carved emerald guild share revealed beneath
+  ctx.fillStyle = 'rgba(18, 38, 36, 0.78)';
+  ctx.fillRect(x, y + 54, w, 48);
+  ctx.strokeStyle = '#5ef4c4';
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(x, y + 54, w, 48);
+  ctx.fillStyle = `rgba(116, 255, 210, ${Math.max(0.9, exposure.emeraldGlow).toFixed(2)})`;
+  ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('CARVED: 12 SILVER', x + 6, y + 74, w - 12);
+  ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('MILL SHARE', x + 6, y + 94, w - 12);
+
+  // Concise diegetic bell-cliff marks carved at lower stone band
+  ctx.fillStyle = 'rgba(22, 28, 34, 0.82)';
+  ctx.fillRect(x, y + h - 50, w, 48);
+  ctx.fillStyle = '#f2e6c8';
+  ctx.font = '700 11px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('BELL 1: Seal stall', x + 5, y + h - 35, w - 10);
+  ctx.fillStyle = '#9ef5d8';
+  ctx.fillText('BELL 3: Kazu claim washes', x + 5, y + h - 20, w - 10);
+  ctx.fillStyle = '#ffd584';
+  ctx.fillText('BELL 5: High water', x + 5, y + h - 6, w - 10);
   ctx.restore();
 }
 
-export function paintWetSlateFlagstones(ctx, yTop = 352, yBottom = 504, seed = 21) {
+export function paintWetSlateFlagstones(ctx, yTop = 388, yBottom = 516, seed = 21, drySplitX = 456) {
+  ctx.save();
+  // Warm dry cedar wooden floorboards on left under roof overhang
   paintWatercolorWashLayer(
     ctx,
-    { x: 0, y: yTop, w: 1024, h: yBottom - yTop },
-    ['#543721', '#38434d', '#243747'],
+    { x: 0, y: yTop, w: drySplitX, h: yBottom - yTop },
+    ['#8d5e35', '#764c29', '#5e3b1f'],
     seed
   );
-
-  ctx.save();
-  ctx.strokeStyle = 'rgba(18, 22, 28, 0.52)';
-  ctx.lineWidth = 2;
-  for (let row = 0; row < 4; row += 1) {
-    const y = yTop + 26 + row * 32;
+  ctx.strokeStyle = 'rgba(42, 24, 12, 0.48)';
+  ctx.lineWidth = 1.8;
+  for (let y = yTop + 18; y < yBottom; y += 22) {
     ctx.beginPath();
     ctx.moveTo(0, y);
+    ctx.lineTo(drySplitX, y);
+    ctx.stroke();
+  }
+
+  // Glossy rain-slicked flagstones on right side
+  paintWatercolorWashLayer(
+    ctx,
+    { x: drySplitX, y: yTop, w: 1024 - drySplitX, h: yBottom - yTop },
+    ['#546b7a', '#3d5362', '#2c404e'],
+    seed + 7
+  );
+  ctx.strokeStyle = 'rgba(20, 28, 34, 0.56)';
+  ctx.lineWidth = 2;
+  for (let row = 0; row < 4; row += 1) {
+    const y = yTop + 22 + row * 28;
+    ctx.beginPath();
+    ctx.moveTo(drySplitX, y);
     ctx.lineTo(1024, y);
     ctx.stroke();
-    const shift = row % 2 === 0 ? 48 : 96;
-    for (let x = shift; x < 1024; x += 126) {
+    const shift = row % 2 === 0 ? 40 : 88;
+    for (let x = drySplitX + shift; x < 1024; x += 116) {
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x - 16, y + 32);
+      ctx.lineTo(x - 14, y + 28);
       ctx.stroke();
     }
   }
 
-  // Specular wet sheen puddles reflecting lantern & storm light
-  const puddleGrad = ctx.createRadialGradient(730, 424, 18, 730, 424, 155);
-  puddleGrad.addColorStop(0, 'rgba(154, 224, 242, 0.28)');
-  puddleGrad.addColorStop(1, 'rgba(154, 224, 242, 0)');
+  // Stone threshold curb separating dry boards & wet flagstones
+  ctx.fillStyle = '#6f6c66';
+  ctx.fillRect(drySplitX - 8, yTop, 16, yBottom - yTop);
+  ctx.strokeStyle = '#26221e';
+  ctx.strokeRect(drySplitX - 8, yTop, 16, yBottom - yTop);
+
+  const puddleGrad = ctx.createRadialGradient(738, 446, 18, 738, 446, 165);
+  puddleGrad.addColorStop(0, 'rgba(182, 236, 252, 0.36)');
+  puddleGrad.addColorStop(1, 'rgba(182, 236, 252, 0)');
   ctx.fillStyle = puddleGrad;
   ctx.beginPath();
-  ctx.ellipse(730, 424, 155, 36, 0, 0, Math.PI * 2);
+  ctx.ellipse(738, 446, 165, 36, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
 export function paintStoneBridgeArchway(ctx, x, y, w, h, seed = 31) {
-  paintWatercolorWashLayer(ctx, { x, y, w, h }, ['#3c4b4a', '#293536', '#1e2729'], seed);
+  paintWatercolorWashLayer(ctx, { x, y, w, h }, ['#5c6d6b', '#415152', '#2d3b3d'], seed);
+  paintCutStoneBlocks(ctx, x, y, w, h, seed, true);
   ctx.save();
-  ctx.fillStyle = '#1b1715';
+  ctx.fillStyle = '#202226';
   ctx.beginPath();
-  ctx.moveTo(x + 24, y + h);
-  ctx.lineTo(x + 24, y + 54);
-  ctx.arc(x + w * 0.5, y + 54, w * 0.5 - 24, Math.PI, 0);
-  ctx.lineTo(x + w - 24, y + h);
+  ctx.moveTo(x + 26, y + h);
+  ctx.lineTo(x + 26, y + 60);
+  ctx.arc(x + w * 0.5, y + 60, w * 0.5 - 26, Math.PI, 0);
+  ctx.lineTo(x + w - 26, y + h);
   ctx.closePath();
   ctx.fill();
 
   strokeInkContourPath(
     ctx,
-    [
-      { x, y: y + h },
-      { x, y },
-      { x: x + w, y },
-      { x: x + w, y: y + h },
-    ],
-    '#151c1d',
+    [{ x, y: y + h }, { x, y }, { x: x + w, y }, { x: x + w, y: y + h }],
+    '#1c2425',
     2.6,
     false
   );
-  paintGouacheDabCluster(ctx, x + 22, y + 20, 20, 10, '#3e735a', 5, seed);
+  paintGouacheDabCluster(ctx, x + 28, y + 22, 24, 11, '#4d8a6b', 5, seed);
+  paintGouacheDabCluster(ctx, x + w - 28, y + 26, 20, 10, '#4d8a6b', 4, seed + 3);
   ctx.restore();
 }
 
@@ -136,6 +152,7 @@ import {
   paintWatercolorWashLayer,
   paintGouacheDabCluster,
   strokeInkContourPath,
+  paintCutStoneBlocks,
 } from '../visual/watercolor-brush-engine.js';
 import {
   createDeterministicRng,

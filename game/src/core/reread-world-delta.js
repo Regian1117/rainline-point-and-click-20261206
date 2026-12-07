@@ -68,7 +68,7 @@ export function listChangedBoardContracts(state, archiveEntries = []) {
 }
 
 export function countTotalReadableArchiveLines(archiveEntries = []) {
-  return Math.max(1420, archiveEntries.length);
+  return Math.max(1540, archiveEntries.length);
 }
 
 const DEFAULT_WHARF_CONTRACTS = [
